@@ -162,7 +162,7 @@ router.post(
   uploadImage,
   asyncHandler(async (req, res) => {
     // uploadImage has already stored the image (if one was sent), before the form was validated:
-    // '/uploads/<name>' on the local disk, or the secure https URL in Cloudinary mode (task 11.4).
+    // '/uploads/<name>' on the local disk.
     const newImagePath = req.file ? req.file.storedPath : null;
     let saved = false;
     try {
@@ -410,8 +410,8 @@ async function validateProductUpdate(body) {
 // that REPLACES the current image. The product is changed with ONE update; no transaction is needed.
 // Files (design 5.5 / requirements 2.7): the database is saved first. Only after that succeeds is the
 // OLD image deleted (and only when a new one was uploaded). If anything fails before the save, the NEW
-// upload is deleted and the old image stays. uploadImage has already stored the new image when this runs
-// (on the local disk, or in Cloudinary mode as a secure URL, task 11.4).
+// upload is deleted and the old image stays. uploadImage has already stored the new image on the local disk
+// when this runs.
 router.put(
   '/:id',
   auth,

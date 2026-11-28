@@ -34,8 +34,7 @@ if (trustProxy.hops > 0) app.set('trust proxy', trustProxy.hops);
 
 // Security headers. Helmet's default Content-Security-Policy blocks CDN scripts,
 // so scripts and styles are allowed from 'self' and the Bootstrap CDN only.
-// Images: Helmet's default ('self' and data:) plus Cloudinary, where product images are stored in
-// Cloudinary mode (task 11.4, see middleware/upload.js).
+// Images: Helmet's default ('self' and data:); uploaded product images are served by this server.
 // Every other Helmet default stays on (for example, no inline event handlers).
 app.use(
   helmet({
@@ -44,7 +43,7 @@ app.use(
       directives: {
         'script-src': ["'self'", 'https://cdn.jsdelivr.net'],
         'style-src': ["'self'", 'https://cdn.jsdelivr.net', "'unsafe-inline'"],
-        'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
+        'img-src': ["'self'", 'data:'],
       },
     },
   })

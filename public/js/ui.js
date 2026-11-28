@@ -168,15 +168,12 @@
   }
 
   // ---- product card -----------------------------------------------------------------------
-  // Only paths this project really produces are used in <img src>: an uploaded file (on this server, or in
-  // Cloudinary mode an https://res.cloudinary.com/<cloud>/image/upload/[v<n>/]campuskart/<32 hex>.<ext> URL), a demo
+  // Only paths this project really produces are used in <img src>: an uploaded file on this server, a demo
   // image or the placeholder. Anything else (another site, "javascript:", "data:", "..", a missing value) -> placeholder.
   function safeImagePath(image) {
     if (typeof image !== 'string') return PLACEHOLDER;
     if (image === PLACEHOLDER) return image;
     if (/^\/uploads\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(image)) return image;
-    // An image uploaded in Cloudinary mode (task 11.4): only this exact https shape (project folder, random name).
-    if (/^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]{1,64}\/image\/upload\/(?:v\d{1,15}\/)?campuskart\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(image)) return image;
     if (/^\/demo\/[A-Za-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(image)) return image;
     return PLACEHOLDER;
   }

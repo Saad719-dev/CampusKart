@@ -31,8 +31,7 @@ Built with Node.js, Express 4, MongoDB Atlas (Mongoose 8) and a plain HTML, CSS 
 ### Images and uploads
 
 - **Uploaded images:** JPG, PNG or WEBP only (the file extension and the type must match), at most **2 MB**, one image per product. Files are saved in `public/uploads/` with a random name (32 hexadecimal characters), never the name from the user's computer, and are served at `/uploads/<name>`. `public/uploads/` is git-ignored except for `.gitkeep`.
-- **Cloudinary mode (optional, for hosting):** when all three `CLOUDINARY_*` variables are set, uploaded images are stored in Cloudinary instead, in the `campuskart` folder with the same kind of random name, and the product keeps the image's secure `https://res.cloudinary.com/...` address. The same type and size rules apply. When none of the three is set, the local disk is used exactly as described above; when only some are set, image uploads are refused (they are never saved to the disk instead). See "Deployment on Render (optional)".
-- **Deleting images:** an uploaded image is deleted only through one helper that accepts nothing but `/uploads/<random name>` paths (and, in Cloudinary mode, only images of your own Cloudinary account in the `campuskart` folder), and only after the database change has succeeded (after the transaction has committed). If a request fails, only the newly uploaded image is removed; the old image is kept.
+- **Deleting images:** an uploaded image is deleted only through one helper that accepts nothing but `/uploads/<random name>` paths, and only after the database change has succeeded (after the transaction has committed). If a request fails, only the newly uploaded image is removed; the old image is kept.
 - **Placeholder:** a product without an image shows `/img/placeholder.png` (stored in `public/img/`); it is never deleted.
 - **Demo images:** the seeded demo products use the sample images in `public/demo/`, served at `/demo/<name>.svg` (see "Demo Data, Accounts and Reset").
 
@@ -56,7 +55,6 @@ Package major versions used (from `package.json`):
 | `helmet` | 8 | |
 | `express-rate-limit` | 7 | Compatible with Express 4 |
 | `@google/genai` | 1 | Gemini SDK |
-| `cloudinary` | 2 | Official Cloudinary SDK; loaded only in Cloudinary mode |
 | `nodemon` (dev) | 3 | Used by `npm run dev` |
 
 ## Installation and setup
@@ -90,14 +88,11 @@ All variables are listed, without values, in `.env.example`. Put the real values
 | `GEMINI_MODEL` | For AI | Name of the Gemini model to use; it can be changed without any code change. |
 | `ADMIN_EMAIL` | For the seed | E-mail of the admin account created by `npm run seed`. |
 | `ADMIN_PASSWORD` | For the seed | Password of that admin account (at least 8 characters). |
-| `CLOUDINARY_CLOUD_NAME` | For hosting | Cloud name of your Cloudinary account (Cloudinary mode, see "Deployment on Render (optional)"). |
-| `CLOUDINARY_API_KEY` | For hosting | API key of that Cloudinary account. |
-| `CLOUDINARY_API_SECRET` | For hosting | API secret of that Cloudinary account (a secret: only in `.env` or the host's settings). |
 | `TRUST_PROXY` | For hosting | Number of proxies in front of the app: `1` on Render. Leave it unset locally. |
 | `NODE_ENV` | No | Set to `production` on the host. While it is `production`, the seed creates only the admin account and the categories (see "Deployment on Render (optional)"); leave it unset locally. |
 
 - The server **refuses to start** if `MONGO_URI` or `JWT_SECRET` is missing or empty; it prints the names of the missing variables (never their values). It also refuses to start if `TRUST_PROXY` is set to anything other than a whole number from 0 to 10.
-- **Local development needs none of the five hosting variables:** without the `CLOUDINARY_*` variables images stay on the local disk, and without `TRUST_PROXY` no proxy is trusted.
+- **Local development needs neither hosting variable:** without `TRUST_PROXY` no proxy is trusted, and `NODE_ENV` stays unset.
 - If `GEMINI_API_KEY` or `GEMINI_MODEL` is missing or Gemini fails, the description generator answers "AI is unavailable, please write it yourself" and the shopping assistant uses its keyword fallback search; the rest of the site keeps working.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read only by the seed script.
 
@@ -368,30 +363,24 @@ All five answered HTTP 200. Gemini's answers can vary slightly between runs; the
 
 ## Deployment on Render (optional)
 
-Deployment is optional (Implementation Plan task 11.4); the project is complete and demonstrated locally. This section describes how the app **can** be deployed on a free [Render](https://render.com) web service with images in [Cloudinary](https://cloudinary.com). It does not mean the app has been deployed. Hosting providers change their free plans; check their current terms before relying on them.
+Deployment is optional (Implementation Plan task 11.4); the project is complete and demonstrated locally. This section describes how the app **can** be deployed on a free [Render](https://render.com) web service. It does not mean the app has been deployed. Hosting providers change their free plans; check their current terms before relying on them.
 
-### Why Cloudinary is needed on Render
+### Uploaded images on Render
 
-Render's free web services have a temporary file system: uploaded files are lost whenever the service restarts, redeploys or spins down. In local mode CampusKart stores uploads in `public/uploads/`, so on Render they would disappear. With the three `CLOUDINARY_*` variables set, uploads go to Cloudinary instead (see "Images and uploads"). The demo images in `public/demo/` and the placeholder are part of the code and are deployed with it, so they need no Cloudinary.
+Render's free web services have a temporary file system: uploaded files are lost whenever the service restarts, redeploys or spins down. CampusKart stores uploads in `public/uploads/`, so on Render they disappear after a restart, and the products that used them show a broken image. The demo images in `public/demo/` and the placeholder are part of the code and are deployed with it, so they are not affected.
 
 ### Before you start
 
 1. The code is in a GitHub (or GitLab / Bitbucket) repository, **without `.env`** (it is git-ignored). Render deploys from that repository.
-2. A Render account, a Cloudinary account, and access to MongoDB Atlas and your Gemini API key.
+2. A Render account, and access to MongoDB Atlas and your Gemini API key.
 
-### 1. Cloudinary
-
-1. Create a Cloudinary account (the free plan is enough for a demo).
-2. In the Cloudinary dashboard, note the **cloud name**, the **API key** and the **API secret**. The API secret is a secret: put it only into Render's environment settings, never into the code, the README or Git.
-3. No folder needs to be created by hand: the app stores every image as `campuskart/<random name>` and only ever deletes images in that folder.
-
-### 2. A separate production database in Atlas
+### 1. A separate production database in Atlas
 
 - Use a **separate database** for the deployed site, never the one used for local development and demos: either a new database name in the connection string on your existing cluster, or a new free cluster. Atlas clusters, including the free M0 tier, support the transactions the app needs.
 - Create a **separate database user** with a strong password that can read and write only that database. Its connection string becomes `MONGO_URI` on Render (and is never written into any file in the repository).
 - **Network Access:** Atlas only accepts connections from allowed addresses. Render's web service sends traffic from a published set of IP ranges for its region: open the service in the Render dashboard, then **Connect → Outbound**, and add those ranges to the Atlas **IP Access List**. These ranges are shared by all Render services in the region, so a strong, separate database user is essential. Avoid allowing access from anywhere (`0.0.0.0/0`); if you ever have to, use it only temporarily and only with that separate user. Changes to Network Access apply to the whole Atlas project.
 
-### 3. Create the web service on Render
+### 2. Create the web service on Render
 
 In the Render dashboard choose **New → Web Service**, connect the repository and use:
 
@@ -406,7 +395,7 @@ In the Render dashboard choose **New → Web Service**, connect the repository a
 
 Render sets `PORT` itself; the server already listens on `process.env.PORT`, so do **not** set `PORT` there.
 
-### 4. Environment variables on Render
+### 3. Environment variables on Render
 
 Add these under the service's **Environment** settings (names only here; enter the real values only in Render):
 
@@ -417,15 +406,12 @@ Add these under the service's **Environment** settings (names only here; enter t
 | `JWT_EXPIRES_IN` | Optional (`7d` by default) |
 | `GEMINI_API_KEY` | Gemini API key (preferably a separate key, so the free quota is not shared with local use) |
 | `GEMINI_MODEL` | The Gemini model name |
-| `CLOUDINARY_CLOUD_NAME` | From the Cloudinary dashboard |
-| `CLOUDINARY_API_KEY` | From the Cloudinary dashboard |
-| `CLOUDINARY_API_SECRET` | From the Cloudinary dashboard |
 | `TRUST_PROXY` | `1` (Render places one proxy in front of the app; this lets the rate limits see each visitor's own address) |
 | `NODE_ENV` | `production` |
 
-All three `CLOUDINARY_*` variables must be set together. If only some are set, image uploads are refused until the setup is complete. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are not needed on Render (the seed is not run there).
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` are not needed on Render (the seed is not run there).
 
-### 5. Production seed: do not run the full demo seed
+### 4. Production seed: do not run the full demo seed
 
 > **WARNING: Do not run the full demo seed (`npm run seed` without `NODE_ENV=production`) against the production database of a public site.** Besides the admin account and the 6 categories, it creates the three demo accounts, whose password is public (see "Demo accounts"), and 18 demo listings. Anyone could log in with those accounts.
 
@@ -451,29 +437,29 @@ npm run seed:production
 
 **Close that terminal afterwards.** The variables stay set until it is closed, and any other command started there (including `npm run dev`) would use the production database.
 
-### 6. After the first deploy
+### 5. After the first deploy
 
 - Open `https://<your-service>.onrender.com/api/health`; it should answer `{ "status": "OK" }`.
 - Open the site and check the browser console: there should be no Content-Security-Policy errors.
-- Log in, add a product with an image, and check that the image is shown (its address starts with `https://res.cloudinary.com/`). Deleting that product deletes the image from Cloudinary.
+- Log in, add a product with an image, and check that the image is shown (its address starts with `/uploads/`). Remember that it is lost at the next restart.
 - Check the AI description generator and the shopping assistant.
 
 ### Free-tier behaviour
 
 - **Cold starts:** a free web service spins down after 15 minutes without traffic and takes about a minute to start again. The first request after that is slow; the chat widget gives up after 30 seconds, so its first message after a spin-down may fail once. Open the site a minute before a demo.
-- **Restarts:** Render may restart a free service at any time. The in-memory rate-limit counters start again from zero after every restart or spin-down; uploaded images are safe in Cloudinary.
-- **Monthly limits:** free instance hours (750 per month per workspace) and bandwidth are limited, and so are the free Cloudinary credits and the Gemini free quota.
+- **Restarts:** Render may restart a free service at any time. The in-memory rate-limit counters start again from zero after every restart or spin-down, and uploaded images are lost.
+- **Monthly limits:** free instance hours (750 per month per workspace) and bandwidth are limited, and so is the Gemini free quota.
 - Keep a single instance: the rate-limit counters live in the server's memory and are not shared between instances.
 
 ### Local development is unchanged
 
-Without the `CLOUDINARY_*` variables and `TRUST_PROXY` in your local `.env`, the app works exactly as described in the rest of this README: images on the local disk, no proxy trusted, `npm run dev` on <http://localhost:5000>.
+Without `TRUST_PROXY` and `NODE_ENV` in your local `.env`, the app works exactly as described in the rest of this README: images on the local disk, no proxy trusted, `npm run dev` on <http://localhost:5000>.
 
 ## Known limitations
 
 - **Not included** (out of scope): online payment (orders are pay at pickup), delivery tracking, a native mobile app, wishlist, ratings and reviews, recommendations, notifications, dark mode, a complaint/report button, password change or reset, and order cancellation by the buyer.
 - **MongoDB Atlas is required:** the transactions need a replica set, so a plain local MongoDB server cannot be used.
-- **Images are stored on the local disk** in `public/uploads/` by default. Free hosting services often lose such files on restart, so the project is meant to be demonstrated locally; for hosting, Cloudinary mode stores them in Cloudinary instead (see "Deployment on Render (optional)").
+- **Images are stored on the local disk** in `public/uploads/` by default. Free hosting services often lose such files on restart, so the project is meant to be demonstrated locally (see "Deployment on Render (optional)").
 - **The AI features depend on Gemini:** free-tier limits, a slow model or an outage can make the description generator unavailable (it then asks the seller to write the text) and make the assistant use its simpler keyword fallback. Gemini's answers can also vary between runs.
 - **The cart is stored in the browser:** each account has its own cart, but it is not shared between browsers or devices, and logging out does not empty it.
 - **Logout is client-side only:** the token is removed from the browser, and a token stays valid until it expires (7 days by default). A blocked or deleted account is still refused at once, because every request re-checks the account in the database.
@@ -495,4 +481,5 @@ Not implemented in this version:
 - Buyer cancellation of orders.
 - Password change and reset.
 - Mobile app.
-- Live deployment. (The code supports Cloudinary image storage and running behind a hosting proxy; see "Deployment on Render (optional)". The site has not been deployed.)
+- Live deployment. (The code supports running behind a hosting proxy; see "Deployment on Render (optional)". The site has not been deployed.)
+- Cloud image storage, so uploaded images survive restarts on free hosting.
