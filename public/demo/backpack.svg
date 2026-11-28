@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a backpack">
+  <title>Illustration of a backpack</title>
+  <rect width="400" height="300" fill="#e9f5f3"/>
+  <path d="M165 70 A35 35 0 0 1 235 70" fill="none" stroke="#1b6b5f" stroke-width="10"/>
+  <rect x="110" y="70" width="180" height="190" rx="40" fill="#238a7a"/>
+  <rect x="140" y="150" width="120" height="70" rx="14" fill="#1b6b5f"/>
+  <rect x="150" y="165" width="100" height="10" rx="4" fill="#9ad9cd"/>
+  <rect x="150" y="100" width="100" height="30" rx="10" fill="#1b6b5f"/>
+</svg>

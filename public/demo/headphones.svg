@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of headphones">
+  <title>Illustration of headphones</title>
+  <rect width="400" height="300" fill="#f4eafb"/>
+  <path d="M110 170 V145 A90 90 0 0 1 290 145 V170" fill="none" stroke="#5b3a8c" stroke-width="16" stroke-linecap="round"/>
+  <rect x="88" y="160" width="46" height="84" rx="18" fill="#7b52b8"/>
+  <rect x="266" y="160" width="46" height="84" rx="18" fill="#7b52b8"/>
+  <rect x="100" y="176" width="22" height="52" rx="10" fill="#c9b3ea"/>
+  <rect x="278" y="176" width="22" height="52" rx="10" fill="#c9b3ea"/>
+</svg>

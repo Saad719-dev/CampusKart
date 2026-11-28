@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a scientific calculator">
+  <title>Illustration of a scientific calculator</title>
+  <rect width="400" height="300" fill="#e9f7ef"/>
+  <rect x="140" y="30" width="120" height="240" rx="14" fill="#2b2f36"/>
+  <rect x="152" y="46" width="96" height="48" rx="6" fill="#bfe8c9"/>
+  <rect x="160" y="58" width="60" height="8" rx="2" fill="#4a7d57"/>
+  <g fill="#8a93a0">
+    <rect x="154" y="110" width="26" height="20" rx="4"/><rect x="187" y="110" width="26" height="20" rx="4"/><rect x="220" y="110" width="26" height="20" rx="4"/>
+    <rect x="154" y="140" width="26" height="20" rx="4"/><rect x="187" y="140" width="26" height="20" rx="4"/><rect x="220" y="140" width="26" height="20" rx="4"/>
+    <rect x="154" y="170" width="26" height="20" rx="4"/><rect x="187" y="170" width="26" height="20" rx="4"/><rect x="220" y="170" width="26" height="20" rx="4"/>
+  </g>
+  <rect x="154" y="200" width="26" height="20" rx="4" fill="#e8913a"/><rect x="187" y="200" width="26" height="20" rx="4" fill="#e8913a"/><rect x="220" y="200" width="26" height="20" rx="4" fill="#e8913a"/>
+  <rect x="154" y="230" width="92" height="22" rx="4" fill="#d9534f"/>
+</svg>

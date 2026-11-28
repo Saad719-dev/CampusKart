@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of pens and a ruler">
+  <title>Illustration of pens and a ruler</title>
+  <rect width="400" height="300" fill="#fdecec"/>
+  <g transform="rotate(-25 200 150)">
+    <rect x="90" y="132" width="200" height="22" rx="10" fill="#d9534f"/>
+    <rect x="90" y="132" width="40" height="22" rx="10" fill="#8f2f2c"/>
+    <polygon points="290,132 330,143 290,154" fill="#f1d6a8"/>
+    <polygon points="318,139 330,143 318,147" fill="#333333"/>
+  </g>
+  <g transform="rotate(15 200 150)">
+    <rect x="110" y="176" width="200" height="20" rx="9" fill="#2f7fd1"/>
+    <rect x="110" y="176" width="36" height="20" rx="9" fill="#1c4f86"/>
+    <polygon points="310,176 345,186 310,196" fill="#f1d6a8"/>
+  </g>
+  <rect x="80" y="236" width="240" height="22" rx="3" fill="#f4d35e"/>
+  <g stroke="#8a6d00" stroke-width="2"><line x1="110" y1="236" x2="110" y2="248"/><line x1="140" y1="236" x2="140" y2="248"/><line x1="170" y1="236" x2="170" y2="248"/><line x1="200" y1="236" x2="200" y2="248"/><line x1="230" y1="236" x2="230" y2="248"/><line x1="260" y1="236" x2="260" y2="248"/><line x1="290" y1="236" x2="290" y2="248"/></g>
+</svg>

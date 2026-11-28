@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products - CampusKart</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+      <div>
+        <h1 class="h3 mb-1">Products</h1>
+        <p class="text-muted mb-0" id="result-count" aria-live="polite"></p>
+      </div>
+      <button type="button" class="btn btn-outline-primary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#filters-panel" aria-controls="filters-panel">Filters</button>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters-panel" aria-labelledby="filters-title">
+          <div class="offcanvas-header d-lg-none">
+            <h2 class="offcanvas-title h5" id="filters-title">Filters</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters-panel" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <form id="filter-form" action="/products.html" method="get" class="w-100" novalidate>
+              <h2 class="h5 d-none d-lg-block mb-3">Filters</h2>
+              <div class="mb-3">
+                <label for="q" class="form-label">Search</label>
+                <input type="search" class="form-control" id="q" name="q" autocomplete="off">
+              </div>
+              <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <select class="form-select" id="category" name="category">
+                  <option value="">All categories</option>
+                </select>
+                <div class="form-text" id="category-status"></div>
+              </div>
+              <div class="mb-3">
+                <label for="condition" class="form-label">Condition</label>
+                <select class="form-select" id="condition" name="condition">
+                  <option value="">Any condition</option>
+                  <option value="New">New</option>
+                  <option value="Like New">Like New</option>
+                  <option value="Used">Used</option>
+                </select>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label for="minPrice" class="form-label">Min price (Rs.)</label>
+                  <input type="text" class="form-control" id="minPrice" name="minPrice" inputmode="decimal" autocomplete="off">
+                  <div class="invalid-feedback" id="minPrice-error"></div>
+                </div>
+                <div class="col-6">
+                  <label for="maxPrice" class="form-label">Max price (Rs.)</label>
+                  <input type="text" class="form-control" id="maxPrice" name="maxPrice" inputmode="decimal" autocomplete="off">
+                  <div class="invalid-feedback" id="maxPrice-error"></div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+                <a href="/products.html" class="btn btn-outline-secondary">Clear</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+          <label for="sort-select" class="form-label mb-0">Sort by</label>
+          <select class="form-select w-auto" id="sort-select">
+            <option value="latest">Newest</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+          </select>
+        </div>
+        <div id="products-results"></div>
+        <nav id="pagination" class="mt-4" aria-label="Product pages"></nav>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/products.js"></script>
+</body>
+</html>

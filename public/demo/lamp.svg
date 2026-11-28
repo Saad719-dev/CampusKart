@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a desk lamp">
+  <title>Illustration of a desk lamp</title>
+  <rect width="400" height="300" fill="#fff9dd"/>
+  <ellipse cx="170" cy="258" rx="70" ry="12" fill="#5a5f6b"/>
+  <rect x="164" y="150" width="12" height="108" fill="#7a808c"/>
+  <polygon points="170,150 230,70 262,92 190,160" fill="#7a808c"/>
+  <path d="M215 52 L290 100 L262 128 L190 80 Z" fill="#f2b705"/>
+  <polygon points="236,120 304,170 190,170" fill="#fff3a6" opacity="0.7"/>
+</svg>

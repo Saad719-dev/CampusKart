@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a textbook">
+  <title>Illustration of a textbook</title>
+  <rect width="400" height="300" fill="#e8f1fb"/>
+  <rect x="120" y="50" width="160" height="200" rx="8" fill="#1f5fa8"/>
+  <rect x="132" y="50" width="148" height="200" rx="6" fill="#2f7fd1"/>
+  <rect x="150" y="85" width="110" height="14" rx="3" fill="#ffffff"/>
+  <rect x="150" y="110" width="80" height="10" rx="3" fill="#cfe3f8"/>
+  <circle cx="205" cy="190" r="26" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <rect x="120" y="244" width="160" height="8" rx="3" fill="#0f3d73"/>
+</svg>

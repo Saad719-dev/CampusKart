@@ -1,0 +1,17 @@
+# Secrets and dependencies
+.env
+node_modules/
+
+# Log files
+*.log
+npm-debug.log*
+# Runtime uploads (not tracked); keep the folder itself
+public/uploads/*
+!public/uploads/.gitkeep
+
+# public/demo/ is tracked on purpose (sample images used by scripts/seed.js)
+# Local-only files kept out of the repository
+spec-backup-current/
+CampusKart_Project_Guide.md
+Project Idea Report/
+docs/VIVA_NOTES.md

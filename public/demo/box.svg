@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a storage box">
+  <title>Illustration of a storage box</title>
+  <rect width="400" height="300" fill="#f1ece6"/>
+  <rect x="95" y="110" width="210" height="140" rx="10" fill="#b98a5a"/>
+  <rect x="85" y="85" width="230" height="40" rx="8" fill="#d2a773"/>
+  <rect x="160" y="125" width="80" height="14" rx="6" fill="#7a5530"/>
+  <rect x="105" y="150" width="190" height="6" fill="#a47a4c"/>
+</svg>

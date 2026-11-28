@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a football">
+  <title>Illustration of a football</title>
+  <rect width="400" height="300" fill="#e6f2fb"/>
+  <circle cx="200" cy="150" r="95" fill="#ffffff" stroke="#222222" stroke-width="5"/>
+  <polygon points="200,100 240,128 225,175 175,175 160,128" fill="#222222"/>
+  <g stroke="#222222" stroke-width="4"><line x1="200" y1="100" x2="200" y2="58"/><line x1="240" y1="128" x2="282" y2="112"/><line x1="225" y1="175" x2="252" y2="212"/><line x1="175" y1="175" x2="148" y2="212"/><line x1="160" y1="128" x2="118" y2="112"/></g>
+</svg>

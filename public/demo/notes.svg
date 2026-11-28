@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Illustration of a spiral notebook">
+  <title>Illustration of a spiral notebook</title>
+  <rect width="400" height="300" fill="#fff6e0"/>
+  <rect x="115" y="45" width="170" height="210" rx="8" fill="#ffffff" stroke="#e0a82e" stroke-width="4"/>
+  <g fill="#e0a82e">
+    <circle cx="115" cy="75" r="7"/><circle cx="115" cy="110" r="7"/><circle cx="115" cy="145" r="7"/><circle cx="115" cy="180" r="7"/><circle cx="115" cy="215" r="7"/>
+  </g>
+  <g stroke="#9fb7d4" stroke-width="3" stroke-linecap="round">
+    <line x1="145" y1="85" x2="260" y2="85"/><line x1="145" y1="115" x2="260" y2="115"/><line x1="145" y1="145" x2="260" y2="145"/><line x1="145" y1="175" x2="260" y2="175"/><line x1="145" y1="205" x2="220" y2="205"/>
+  </g>
+</svg>
