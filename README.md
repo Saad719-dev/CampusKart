@@ -37,7 +37,7 @@ Built with Node.js, Express 4, MongoDB Atlas (Mongoose 8) and a plain HTML, CSS 
 
 ## Prerequisites
 
-- **Node.js LTS 20 or newer** (Mongoose 8 needs 16.20+, Multer 2 needs 10.16+). `package.json` declares `"engines": { "node": ">=20 <25" }` (Node 20 to 24).
+- **Node.js LTS 20 or newer** (Mongoose 8 needs 16.20+, Multer 2 needs 10.16+).
 - **A MongoDB Atlas cluster.** Atlas is required: accepting an order, marking a product as sold, deleting a product, deleting a user and resolving a stuck order use MongoDB **transactions**, which need a replica set. Atlas clusters (including the free tier) are replica sets; a plain local stand-alone MongoDB server would make those operations fail. In Atlas, allow your IP address under **Network Access**.
 - **A Google Gemini API key** for the two AI features (the rest of the site works without it).
 
@@ -88,11 +88,8 @@ All variables are listed, without values, in `.env.example`. Put the real values
 | `GEMINI_MODEL` | For AI | Name of the Gemini model to use; it can be changed without any code change. |
 | `ADMIN_EMAIL` | For the seed | E-mail of the admin account created by `npm run seed`. |
 | `ADMIN_PASSWORD` | For the seed | Password of that admin account (at least 8 characters). |
-| `TRUST_PROXY` | For hosting | Number of proxies in front of the app: `1` on Render. Leave it unset locally. |
-| `NODE_ENV` | No | Set to `production` on the host. While it is `production`, the seed creates only the admin account and the categories (see "Deployment on Render (optional)"); leave it unset locally. |
 
-- The server **refuses to start** if `MONGO_URI` or `JWT_SECRET` is missing or empty; it prints the names of the missing variables (never their values). It also refuses to start if `TRUST_PROXY` is set to anything other than a whole number from 0 to 10.
-- **Local development needs neither hosting variable:** without `TRUST_PROXY` no proxy is trusted, and `NODE_ENV` stays unset.
+- The server **refuses to start** if `MONGO_URI` or `JWT_SECRET` is missing or empty; it prints the names of the missing variables (never their values).
 - If `GEMINI_API_KEY` or `GEMINI_MODEL` is missing or Gemini fails, the description generator answers "AI is unavailable, please write it yourself" and the shopping assistant uses its keyword fallback search; the rest of the site keeps working.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read only by the seed script.
 
@@ -103,7 +100,6 @@ All variables are listed, without values, in `.env.example`. Put the real values
 | `npm start` | `node server.js` | Run the server |
 | `npm run dev` | `nodemon server.js` | Run with automatic restart when a file is saved (type `rs` and press Enter to restart by hand) |
 | `npm run seed` | `node scripts/seed.js` | Seed the database (see above) |
-| `npm run seed:production` | `node scripts/seed.js --admin-only` | Production-safe seed: only the admin account and the categories (see "Deployment on Render (optional)") |
 
 When the server prints `Connected to MongoDB` and `Server running on port 5000`, open **<http://localhost:5000>**. The admin pages are under <http://localhost:5000/admin/dashboard.html> (log in with the admin account first). `GET /api/health` answers `{ "status": "OK" }`. Stop the server with `Ctrl+C`.
 
@@ -361,105 +357,11 @@ Run against the seeded demo data with the final prompt above, on a separate test
 
 All five answered HTTP 200. Gemini's answers can vary slightly between runs; the validation and the retry/fallback steps keep the results correct when they do.
 
-## Deployment on Render (optional)
-
-Deployment is optional (Implementation Plan task 11.4); the project is complete and demonstrated locally. This section describes how the app **can** be deployed on a free [Render](https://render.com) web service. It does not mean the app has been deployed. Hosting providers change their free plans; check their current terms before relying on them.
-
-### Uploaded images on Render
-
-Render's free web services have a temporary file system: uploaded files are lost whenever the service restarts, redeploys or spins down. CampusKart stores uploads in `public/uploads/`, so on Render they disappear after a restart, and the products that used them show a broken image. The demo images in `public/demo/` and the placeholder are part of the code and are deployed with it, so they are not affected.
-
-### Before you start
-
-1. The code is in a GitHub (or GitLab / Bitbucket) repository, **without `.env`** (it is git-ignored). Render deploys from that repository.
-2. A Render account, and access to MongoDB Atlas and your Gemini API key.
-
-### 1. A separate production database in Atlas
-
-- Use a **separate database** for the deployed site, never the one used for local development and demos: either a new database name in the connection string on your existing cluster, or a new free cluster. Atlas clusters, including the free M0 tier, support the transactions the app needs.
-- Create a **separate database user** with a strong password that can read and write only that database. Its connection string becomes `MONGO_URI` on Render (and is never written into any file in the repository).
-- **Network Access:** Atlas only accepts connections from allowed addresses. Render's web service sends traffic from a published set of IP ranges for its region: open the service in the Render dashboard, then **Connect → Outbound**, and add those ranges to the Atlas **IP Access List**. These ranges are shared by all Render services in the region, so a strong, separate database user is essential. Avoid allowing access from anywhere (`0.0.0.0/0`); if you ever have to, use it only temporarily and only with that separate user. Changes to Network Access apply to the whole Atlas project.
-
-### 2. Create the web service on Render
-
-In the Render dashboard choose **New → Web Service**, connect the repository and use:
-
-| Setting | Value |
-|---|---|
-| Runtime | Node |
-| Build command | `npm install` |
-| Start command | `npm start` (runs `node server.js`) |
-| Instance type | Free |
-| Health check path | `/api/health` |
-| Node version | Taken from `"engines": { "node": ">=20 <25" }` in `package.json`; it can also be set with a `NODE_VERSION` environment variable |
-
-Render sets `PORT` itself; the server already listens on `process.env.PORT`, so do **not** set `PORT` there.
-
-### 3. Environment variables on Render
-
-Add these under the service's **Environment** settings (names only here; enter the real values only in Render):
-
-| Variable | Value to use |
-|---|---|
-| `MONGO_URI` | Connection string of the **production** database user and database |
-| `JWT_SECRET` | A new long random secret, different from the local one |
-| `JWT_EXPIRES_IN` | Optional (`7d` by default) |
-| `GEMINI_API_KEY` | Gemini API key (preferably a separate key, so the free quota is not shared with local use) |
-| `GEMINI_MODEL` | The Gemini model name |
-| `TRUST_PROXY` | `1` (Render places one proxy in front of the app; this lets the rate limits see each visitor's own address) |
-| `NODE_ENV` | `production` |
-
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` are not needed on Render (the seed is not run there).
-
-### 4. Production seed: do not run the full demo seed
-
-> **WARNING: Do not run the full demo seed (`npm run seed` without `NODE_ENV=production`) against the production database of a public site.** Besides the admin account and the 6 categories, it creates the three demo accounts, whose password is public (see "Demo accounts"), and 18 demo listings. Anyone could log in with those accounts.
-
-Use the **production-safe seed** instead:
-
-```bash
-npm run seed:production
-```
-
-It runs `node scripts/seed.js --admin-only` and creates **only the admin account** (from `ADMIN_EMAIL` and `ADMIN_PASSWORD`) **and any missing categories**. It never creates demo users or demo products, and it prints that demo data was skipped. Like the normal seed, it only adds missing records and never changes or deletes existing ones (an existing admin's password is not overwritten, and a normal user who already has `ADMIN_EMAIL` is not promoted).
-
-**Production guard:** whenever `NODE_ENV` is `production`, even `npm run seed` is restricted in the same way (admin and categories only, with a message), so the wrong command cannot create the public demo accounts. Any option other than `--admin-only` is refused before anything is done.
-
-Render's free web services do not offer a shell or one-off jobs, so run the production seed from your own computer, in a **new terminal**, with the production values set only in that terminal (variables set in the terminal take precedence over `.env`). For example in PowerShell:
-
-```powershell
-$env:NODE_ENV = "production"
-$env:MONGO_URI = "<production connection string>"
-$env:ADMIN_EMAIL = "<admin e-mail>"
-$env:ADMIN_PASSWORD = "<admin password>"
-npm run seed:production
-```
-
-**Close that terminal afterwards.** The variables stay set until it is closed, and any other command started there (including `npm run dev`) would use the production database.
-
-### 5. After the first deploy
-
-- Open `https://<your-service>.onrender.com/api/health`; it should answer `{ "status": "OK" }`.
-- Open the site and check the browser console: there should be no Content-Security-Policy errors.
-- Log in, add a product with an image, and check that the image is shown (its address starts with `/uploads/`). Remember that it is lost at the next restart.
-- Check the AI description generator and the shopping assistant.
-
-### Free-tier behaviour
-
-- **Cold starts:** a free web service spins down after 15 minutes without traffic and takes about a minute to start again. The first request after that is slow; the chat widget gives up after 30 seconds, so its first message after a spin-down may fail once. Open the site a minute before a demo.
-- **Restarts:** Render may restart a free service at any time. The in-memory rate-limit counters start again from zero after every restart or spin-down, and uploaded images are lost.
-- **Monthly limits:** free instance hours (750 per month per workspace) and bandwidth are limited, and so is the Gemini free quota.
-- Keep a single instance: the rate-limit counters live in the server's memory and are not shared between instances.
-
-### Local development is unchanged
-
-Without `TRUST_PROXY` and `NODE_ENV` in your local `.env`, the app works exactly as described in the rest of this README: images on the local disk, no proxy trusted, `npm run dev` on <http://localhost:5000>.
-
 ## Known limitations
 
 - **Not included** (out of scope): online payment (orders are pay at pickup), delivery tracking, a native mobile app, wishlist, ratings and reviews, recommendations, notifications, dark mode, a complaint/report button, password change or reset, and order cancellation by the buyer.
 - **MongoDB Atlas is required:** the transactions need a replica set, so a plain local MongoDB server cannot be used.
-- **Images are stored on the local disk** in `public/uploads/` by default. Free hosting services often lose such files on restart, so the project is meant to be demonstrated locally (see "Deployment on Render (optional)").
+- **Images are stored on the local disk** in `public/uploads/` by default. Free hosting services often lose such files on restart, so the project is meant to be demonstrated locally.
 - **The AI features depend on Gemini:** free-tier limits, a slow model or an outage can make the description generator unavailable (it then asks the seller to write the text) and make the assistant use its simpler keyword fallback. Gemini's answers can also vary between runs.
 - **The cart is stored in the browser:** each account has its own cart, but it is not shared between browsers or devices, and logging out does not empty it.
 - **Logout is client-side only:** the token is removed from the browser, and a token stays valid until it expires (7 days by default). A blocked or deleted account is still refused at once, because every request re-checks the account in the database.
@@ -481,5 +383,5 @@ Not implemented in this version:
 - Buyer cancellation of orders.
 - Password change and reset.
 - Mobile app.
-- Live deployment. (The code supports running behind a hosting proxy; see "Deployment on Render (optional)". The site has not been deployed.)
+- Live deployment.
 - Cloud image storage, so uploaded images survive restarts on free hosting.

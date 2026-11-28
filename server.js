@@ -16,22 +16,6 @@ const aiRoutes = require('./routes/ai');
 
 const app = express();
 
-// Hosting behind a proxy (task 11.4, design 7). TRUST_PROXY is the number of proxies in front of the app:
-// Render sets one, so TRUST_PROXY=1 there. Express then takes the visitor's address from that proxy's
-// X-Forwarded-For entry, and the rate limits count each visitor separately instead of all visitors as the proxy.
-// When TRUST_PROXY is not set (local development), nothing changes: no proxy is trusted. The value `true` is never
-// used, because it would let anyone choose their own address and get around the rate limits; anything that is not
-// a whole number from 0 to 10 stops the server at startup (see checkRequiredEnv).
-const TRUST_PROXY_PATTERN = /^\d{1,2}$/;
-function readTrustProxy() {
-  const raw = typeof process.env.TRUST_PROXY === 'string' ? process.env.TRUST_PROXY.trim() : '';
-  if (raw === '') return { hops: 0, valid: true };
-  if (TRUST_PROXY_PATTERN.test(raw) && Number(raw) <= 10) return { hops: Number(raw), valid: true };
-  return { hops: 0, valid: false };
-}
-const trustProxy = readTrustProxy();
-if (trustProxy.hops > 0) app.set('trust proxy', trustProxy.hops);
-
 // Security headers. Helmet's default Content-Security-Policy blocks CDN scripts,
 // so scripts and styles are allowed from 'self' and the Bootstrap CDN only.
 // Images: Helmet's default ('self' and data:); uploaded product images are served by this server.
@@ -96,11 +80,6 @@ function checkRequiredEnv() {
   if (missing.length > 0) {
     console.error(`Missing required environment variable(s): ${missing.join(', ')}.`);
     console.error('Copy .env.example to .env and fill in the values.');
-    process.exit(1);
-  }
-  if (!trustProxy.valid) {
-    // Only the variable name is printed, never its value.
-    console.error('TRUST_PROXY must be a whole number from 0 to 10 (the number of proxies, 1 on Render), or not set.');
     process.exit(1);
   }
 }

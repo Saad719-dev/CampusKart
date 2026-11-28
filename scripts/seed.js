@@ -3,11 +3,6 @@
 // Part 1 (task 2.6): the admin account.
 // Part 2 (task 3.1): the 6 default categories.
 // Part 3 (task 3.10): 3 demo users and 18 demo products (images in public/demo/).
-//
-// Production-safe mode (task 11.4):  npm run seed:production   (node scripts/seed.js --admin-only)
-// creates only the admin account and the missing categories; the demo users (public password) and the demo
-// products are never created. The same restriction applies automatically whenever NODE_ENV is "production",
-// so even `npm run seed` against a production database cannot create the public demo accounts.
 const fs = require('fs');
 const path = require('path');
 // Load .env from the project root, whatever folder the script is started from.
@@ -201,39 +196,12 @@ async function seedDemoProducts(userIds) {
   console.log(`Demo products: ${created} created, ${DEMO_PRODUCTS.length - created} already present.`);
 }
 
-// ---- Seed mode (task 11.4) ------------------------------------------------------------------------------
-// full       : admin, categories, demo users, demo products (the default; local development and demos).
-// admin-only : admin and categories only. Chosen by the --admin-only option (npm run seed:production) OR, as a
-//              safety guard, automatically whenever NODE_ENV is "production". Any other option is refused before
-//              anything is done, so a mistyped option can never fall back to the full demo seed.
-const ADMIN_ONLY_OPTION = '--admin-only';
-
-function readMode() {
-  const args = process.argv.slice(2);
-  const unknown = args.filter((arg) => arg !== ADMIN_ONLY_OPTION);
-  if (unknown.length > 0) {
-    throw new SeedError(`Unknown option(s): ${unknown.join(' ')}. The only option is ${ADMIN_ONLY_OPTION}.`);
-  }
-  const requested = args.includes(ADMIN_ONLY_OPTION);
-  const production = (process.env.NODE_ENV || '').trim().toLowerCase() === 'production';
-  return { adminOnly: requested || production, requested, production };
-}
-
 async function main() {
   try {
-    const mode = readMode();
-    if (mode.adminOnly) {
-      const reason = mode.requested ? `the ${ADMIN_ONLY_OPTION} option` : 'NODE_ENV is "production"';
-      console.log(`Admin-only mode (${reason}): only the admin account and the categories are seeded; demo users and demo products are skipped.`);
-    }
     const config = readConfig();
     await connectDB(); // the project's existing connection code
     await seedAdmin(config);
     await seedCategories();
-    if (mode.adminOnly) {
-      console.log('Demo users and demo products: skipped (none created).');
-      return; // the connection is still closed in `finally`
-    }
     const userIds = await seedDemoUsers();
     await seedDemoProducts(userIds);
   } catch (err) {
