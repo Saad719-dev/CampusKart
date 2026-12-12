@@ -221,6 +221,9 @@
 
   function render() {
     countTarget.textContent = items.length === 0 ? '' : items.length === 1 ? '1 item' : items.length + ' items';
+    // An empty cart uses the full width (see .ck-cart-empty in style.css), so its message is centred on the page.
+    var cartRow = itemsTarget.closest('.row');
+    if (cartRow) cartRow.classList.toggle('ck-cart-empty', items.length === 0);
     if (items.length === 0) {
       clear(summaryTarget);
       window.showEmpty(itemsTarget, 'Your cart is empty.', { text: 'Browse products', href: '/products.html' });

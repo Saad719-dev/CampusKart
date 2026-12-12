@@ -297,3 +297,32 @@ Verification placement: a check is run in the task where everything it needs alr
 | 15.1 | 2, 5.9, 8 | 1.1, 2.6, 3.1, 3.10, 10.5, 11.2 |
 | 15.2 | 4.1, 8, 9 | 11.1 |
 | 15.3 | 6.3 | 10.6 |
+
+---
+
+## Post-specification additions
+
+The following work was completed after the original specification and task list were finalised. It is documented here for completeness.
+
+### UI/UX redesign (complete)
+Full visual redesign of all pages to match a purple / indigo / lavender design theme:
+- Shared design system in `public/css/style.css` (Bootstrap variables, pill buttons, 12 px inputs, card styles, pagination, admin table styles).
+- Redesigned navbar with inline SVG icons for every link (`layout.js`), active-link underline, mobile menu.
+- Redesigned hero section on the homepage with a gradient panel, improved search bar and a decorative illustration.
+- Responsive category tiles with icon-above-label layout on phones.
+- Consistent product card images using `object-fit: contain` on a lavender background.
+- Redesigned AI assistant chat window (new header with avatar, purple input bar, circular send button, open/close animation).
+- Login and signup pages redesigned as centred cards with an icon header.
+- Empty cart state centred on the full page width.
+- Mobile and responsive audit at 320–1440 px; all pages pass with no horizontal overflow.
+- Login icon in the navbar changed to an arrow-into-person icon to distinguish it from the logout icon.
+
+### Dynamic category icon system (`public/js/category-icons.js`) (complete)
+A shared browser-side icon engine that derives a category icon from the category name automatically:
+- 142 Lucide-style inline SVG icons, 142 rule groups, 2 029 normalised terms.
+- Matching pipeline: Unicode normalisation → plural reduction → phrase scoring → typo tolerance → partial/prefix match → generic tag fallback.
+- Loaded on the homepage and the admin categories page; both use the same resolver.
+- Admin categories table shows the correct icon in every row.
+- Live preview while the admin types a new category name or renames one.
+- Icons are **not** stored in the database; they are computed from the name at render time.
+- Automated regression tests: `tests/category-icons.test.js` — 1 758 assertions, 0 failed on the last run.

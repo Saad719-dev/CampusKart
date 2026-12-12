@@ -103,13 +103,22 @@
       input.value = editTyped !== null ? editTyped : category.name;
       input.setAttribute('aria-label', 'New name for ' + category.name);
       input.setAttribute('data-role', 'edit-input');
+      // live preview while the admin types the new name
+      var renamePreview = make('span', 'ck-cat-preview-wrap');
+      renamePreview.setAttribute('aria-hidden', 'true');
+      var renameGroup = make('div', 'ck-cat-rename-group d-flex align-items-center gap-2');
+      renameGroup.appendChild(renamePreview);
+      renameGroup.appendChild(input);
+      nameCell.appendChild(renameGroup);
+      function updateRenamePreview() { renamePreview.innerHTML = typeof window.CategoryIcons !== 'undefined' ? window.CategoryIcons.html(input.value.trim() || category.name, { size: 20 }) : ''; }
+      input.addEventListener('input', updateRenamePreview);
+      updateRenamePreview();
       input.addEventListener('keydown', function (event) {
         if (event && event.key === 'Enter') {
           if (typeof event.preventDefault === 'function') event.preventDefault();
           onSave(category, input);
         }
       });
-      nameCell.appendChild(input);
       var error = make('div', 'text-danger small mt-1', editError);
       error.setAttribute('data-role', 'edit-error');
       error.setAttribute('role', 'alert');
@@ -141,7 +150,11 @@
       return row;
     }
 
-    nameCell.textContent = category.name;
+    var iconWrap = make('span', 'ck-cat-preview-wrap');
+    iconWrap.setAttribute('aria-hidden', 'true');
+    if (typeof window.CategoryIcons !== 'undefined') iconWrap.innerHTML = window.CategoryIcons.html(category.name, { size: 18 });
+    nameCell.appendChild(iconWrap);
+    nameCell.appendChild(document.createTextNode('\u00A0' + category.name));
     row.appendChild(nameCell);
     var count = make('td', '', String(category.productCount));
     count.setAttribute('data-role', 'count');
@@ -248,6 +261,18 @@
   }
 
   // ---- add --------------------------------------------------------------------------------
+  // ---- live icon preview next to the add input -----------------------------------------------------------------------
+  // The span is inserted into the DOM once and updated whenever the text changes.
+  var addPreview = make('span', 'ck-cat-preview-wrap');
+  addPreview.setAttribute('aria-hidden', 'true');
+  addButton.parentNode.insertBefore(addPreview, addButton);
+  function updateAddPreview() {
+    if (typeof window.CategoryIcons === 'undefined') { addPreview.innerHTML = ''; return; }
+    var v = addInput.value.trim();
+    addPreview.innerHTML = v === '' ? '' : window.CategoryIcons.html(v, { size: 20 });
+  }
+  addInput.addEventListener('input', updateAddPreview);
+  updateAddPreview();
   addForm.addEventListener('submit', async function (event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
     if (adding) return; // a request is already running

@@ -93,16 +93,50 @@
     return path === link.href;
   }
 
+  // Outline icons (Lucide style, drawn inline, so no icon library is needed). Fixed strings, never user data.
+  var NAV_ICONS = {
+    Home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    Products: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    Login: '<circle cx="16" cy="8" r="3.2"/><path d="M10.5 20.5v-1a4.5 4.5 0 0 1 4.5-4.5h2a4.5 4.5 0 0 1 4.5 4.5v1"/><path d="M2 12h7"/><path d="m6 8 4 4-4 4"/>',
+    Signup: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    Sell: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    'My Listings': '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+    'Incoming Orders': '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
+    'My Orders': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    Cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.5L23 7H6"/>',
+    Profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+    'Admin Panel': '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
+    Logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  };
+  function navIcon(label) {
+    var span = create('span', 'ck-nav-icon');
+    span.setAttribute('aria-hidden', 'true');
+    var paths = NAV_ICONS[label];
+    if (paths) {
+      span.innerHTML =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+        paths +
+        '</svg>';
+    }
+    return span;
+  }
   function buildNavbar() {
     var user = currentUser();
 
-    var nav = create('nav', 'navbar navbar-expand-lg bg-white border-bottom shadow-sm');
+    var nav = create('nav', 'navbar navbar-expand-lg bg-white ck-navbar');
     nav.id = NAVBAR_ID;
     nav.setAttribute('aria-label', 'Main navigation');
     var container = create('div', 'container');
 
-    var brand = create('a', 'navbar-brand fw-bold', 'CampusKart');
+    var brand = create('a', 'navbar-brand ck-brand');
     brand.setAttribute('href', '/');
+    var logo = create('span', 'ck-brand-logo');
+    logo.setAttribute('aria-hidden', 'true');
+    // Static logo markup, no dynamic data.
+    logo.innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+    brand.appendChild(logo);
+    brand.appendChild(create('span', '', 'CampusKart'));
 
     // Mobile menu button: works without Bootstrap's JavaScript.
     var toggler = create('button', 'navbar-toggler');
@@ -134,7 +168,9 @@
     linksFor(user).forEach(function (link) {
       var item = create('li', 'nav-item');
       if (link.logout) {
-        var button = create('button', 'nav-link btn btn-link', 'Logout');
+        var button = create('button', 'nav-link btn btn-link');
+        button.appendChild(navIcon('Logout'));
+        button.appendChild(create('span', '', 'Logout'));
         button.setAttribute('type', 'button');
         button.addEventListener('click', function () {
           if (typeof window.logout === 'function') window.logout();
@@ -143,6 +179,7 @@
       } else {
         var anchor = create('a', 'nav-link');
         anchor.setAttribute('href', link.href);
+        anchor.appendChild(navIcon(link.label));
         anchor.appendChild(create('span', '', link.label));
         if (link.badge) {
           var badge = create('span', 'badge rounded-pill text-bg-primary ms-1', String(safeCount()));
@@ -185,7 +222,7 @@
 
   function mountFooter() {
     if (document.getElementById(FOOTER_ID)) return;
-    var footer = create('footer', 'border-top bg-white mt-5 py-4 text-center text-muted');
+    var footer = create('footer', 'ck-footer mt-5 py-4 text-center text-muted');
     footer.id = FOOTER_ID;
     var container = create('div', 'container');
     container.appendChild(create('small', '', 'CampusKart \u00A9 ' + new Date().getFullYear()));

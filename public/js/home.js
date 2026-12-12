@@ -58,22 +58,31 @@
   }
 
   // ---- categories -------------------------------------------------------------------------
+  // Decorative icons. The names still come from the API; the icon is derived from the name by the shared
+  // engine in category-icons.js (window.CategoryIcons). The old local icon list has been removed.
+  function categoryIcon(name) {
+    return window.CategoryIcons ? window.CategoryIcons.html(name, { size: 22 }) : '';
+  }
   var categoryTarget = byId('category-tiles');
   var categoriesLoading = false;
 
   function renderCategories(items) {
     clear(categoryTarget);
     var row = document.createElement('div');
-    row.className = 'row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3';
+    row.className = 'ck-category-grid';
     items.forEach(function (category) {
-      var column = document.createElement('div');
-      column.className = 'col';
       var tile = document.createElement('a');
-      tile.className = 'ck-card d-block text-center text-decoration-none fw-semibold';
+      tile.className = 'ck-category-tile';
       tile.setAttribute('href', '/products.html?category=' + encodeURIComponent(category.name));
-      tile.textContent = category.name;
-      column.appendChild(tile);
-      row.appendChild(column);
+      var icon = document.createElement('span');
+      icon.className = 'ck-category-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = categoryIcon(category.name); // static SVG strings from this file only, never server text
+      var label = document.createElement('span');
+      label.textContent = category.name;
+      tile.appendChild(icon);
+      tile.appendChild(label);
+      row.appendChild(tile);
     });
     categoryTarget.appendChild(row);
   }

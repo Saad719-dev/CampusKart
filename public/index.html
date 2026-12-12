@@ -8,42 +8,57 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <header class="bg-white border-bottom py-5">
-    <div class="container text-center">
-      <h1 class="display-5 fw-bold mb-3">Buy and sell on your campus</h1>
-      <p class="lead text-muted mb-4">CampusKart is the marketplace made for students. Find what you need from people nearby, or sell what you no longer use.</p>
-      <form id="hero-search-form" class="row g-2 justify-content-center" role="search">
-        <div class="col-12 col-md-8 col-lg-6">
-          <label for="hero-search" class="visually-hidden">Search products</label>
-          <input type="search" class="form-control form-control-lg" id="hero-search" name="q" placeholder="Search for products" autocomplete="off">
-        </div>
-        <div class="col-12 col-md-auto">
-          <button type="submit" class="btn btn-primary btn-lg w-100">Search</button>
-        </div>
+  <div class="container ck-hero-wrap">
+  <header class="ck-hero">
+    <div class="ck-hero-inner">
+      <h1 class="ck-hero-title">Buy and sell on <span class="ck-hero-accent">your campus</span></h1>
+      <p class="ck-hero-text">CampusKart is the marketplace made for students. Find what you need from people nearby, or sell what you no longer use.</p>
+      <form id="hero-search-form" class="ck-search" role="search">
+        <label for="hero-search" class="visually-hidden">Search products</label>
+        <svg class="ck-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" class="ck-search-input" id="hero-search" name="q" placeholder="Search for products" autocomplete="off">
+        <button type="submit" class="ck-search-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Search
+        </button>
       </form>
     </div>
+    <svg class="ck-hero-art" viewBox="0 0 220 170" aria-hidden="true" focusable="false">
+      <rect x="22" y="118" width="170" height="20" rx="4" fill="#4338ca"/><rect x="26" y="122" width="162" height="5" fill="#e0e7ff"/>
+      <rect x="30" y="98" width="150" height="20" rx="4" fill="#f59e0b"/><rect x="34" y="102" width="142" height="5" fill="#fef3c7"/>
+      <rect x="40" y="78" width="130" height="20" rx="4" fill="#6366f1"/><rect x="44" y="82" width="122" height="5" fill="#e0e7ff"/>
+      <path d="M105 22 L190 52 L105 82 L20 52 Z" fill="#1e1b4b"/>
+      <path d="M62 68 v14 c0 10 86 10 86 0 v-14 l-43 15 z" fill="#312e81"/>
+      <path d="M180 56 v30" stroke="#f59e0b" stroke-width="3"/><circle cx="180" cy="90" r="5" fill="#f59e0b"/>
+      <path d="M12 30 l8 6 M24 14 l3 9 M40 8 l-2 9" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+    </svg>
   </header>
-
-  <main class="container py-5">
-    <section class="mb-5" aria-labelledby="categories-heading">
-      <h2 class="h4 mb-3" id="categories-heading">Shop by category</h2>
+  </div>
+  <main class="container ck-page">
+    <section class="ck-panel" aria-labelledby="categories-heading">
+      <h2 class="ck-panel-title" id="categories-heading">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2" opacity=".55"/><rect x="3" y="14" width="7" height="7" rx="2" opacity=".55"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Shop by category
+      </h2>
       <div id="category-tiles"></div>
     </section>
-
-    <section aria-labelledby="latest-heading">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-        <h2 class="h4 mb-0" id="latest-heading">Latest products</h2>
-        <a href="/products.html" class="btn btn-outline-primary btn-sm">View all products</a>
+    <section class="ck-panel" aria-labelledby="latest-heading">
+      <div class="ck-panel-head">
+        <h2 class="ck-panel-title" id="latest-heading">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s1 4-2 7c-2 2-4 4-4 7a6 6 0 0 0 12 0c0-3-2-5-3-7-1 2-2 3-3 3 1-3 1-7 0-10z"/></svg>
+          Latest products
+        </h2>
+        <a href="/products.html" class="ck-view-all">View all products <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div id="latest-products"></div>
     </section>
   </main>
-
   <script src="/js/ui.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/cart.js"></script>
   <script src="/js/layout.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/category-icons.js"></script>
   <script src="/js/home.js"></script>
 </body>
 </html>

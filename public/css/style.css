@@ -16,18 +16,19 @@
 
 /* 1. Design tokens ------------------------------------------------------- */
 :root {
+  --ck-img-bg: #f3f1fc; /* empty space around a product picture */
   /* Palette */
-  --ck-primary: #4f46e5; /* indigo */
-  --ck-primary-dark: #4338ca;
-  --ck-primary-soft: #eef2ff;
+  --ck-primary: #5b3fd8; /* purple */
+  --ck-primary-dark: #4a31bd;
+  --ck-primary-soft: #ede9fe;
   --ck-accent: #0f766e; /* teal */
   --ck-accent-dark: #115e59;
   --ck-accent-soft: #ccfbf1;
-  --ck-bg: #f8fafc; /* light page background */
+  --ck-bg: #f7f6ff; /* soft lavender-white page background */
   --ck-surface: #ffffff; /* cards */
   --ck-text: #1e293b;
   --ck-text-muted: #64748b;
-  --ck-border: #e2e8f0;
+  --ck-border: #e4e0f5;
 
   /* Status colors (design 6.2): text on a light tint of the same hue */
   --ck-pending-bg: #fef3c7; /* amber */
@@ -212,13 +213,14 @@ a:hover {
   }
 }
 
-/* Image: always 4:3, cropped to fill (never stretched). */
+/* Image: a fixed 4:3 box. The whole picture is shown (never cropped or stretched), centred on a lavender background. */
 .product-card-img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background-color: var(--ck-sold-bg);
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--ck-img-bg);
 }
 
 .product-card-body {
@@ -321,8 +323,8 @@ a:hover {
       is full-width on small screens -------------------------------------- */
 .ck-chat {
   position: fixed;
-  right: var(--ck-space-4);
-  bottom: var(--ck-space-4);
+  right: 24px;
+  bottom: 24px;
   z-index: 1050; /* above page content, below toasts (2000) */
   font-family: var(--ck-font);
 }
@@ -419,11 +421,11 @@ a:hover {
 @media (min-width: 576px) {
   .ck-chat-panel {
     left: auto;
-    right: var(--ck-space-4);
-    bottom: 4.75rem; /* above the button */
+    right: 24px;
+    bottom: 5.5rem; /* above the button */
     width: 380px;
     height: 560px;
-    max-height: calc(100vh - 6.5rem);
+    max-height: calc(100vh - 7.5rem);
     border: 1px solid var(--ck-border);
     border-radius: var(--ck-radius);
   }
@@ -629,4 +631,1246 @@ a:hover {
    shows no focus ring; the next Tab goes to the first control inside it. */
 main[data-ck-skip-target]:focus {
   outline: none;
+}
+
+/* 11. Redesign: navbar, hero, panels, categories, product card polish, chat button, footer ------------------ */
+.ck-navbar {
+  border-bottom: 1px solid var(--ck-border);
+  box-shadow: 0 1px 8px rgba(91, 63, 216, 0.06);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+.ck-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ck-text);
+}
+.ck-brand:hover {
+  color: var(--ck-text);
+}
+.ck-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary);
+  border: 1.5px solid var(--ck-primary);
+}
+.ck-navbar .navbar-nav {
+  gap: 0.25rem;
+}
+.ck-navbar .nav-link {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #475569;
+  transition: color var(--ck-transition);
+}
+.ck-navbar .nav-link:hover {
+  color: var(--ck-primary);
+}
+.ck-navbar .nav-link.active {
+  color: var(--ck-primary);
+  font-weight: 600;
+}
+@media (min-width: 992px) {
+  .ck-navbar .nav-link.active::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: -0.65rem;
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--ck-primary);
+  }
+}
+.ck-navbar .nav-link.btn-link {
+  text-decoration: none;
+}
+/* Hero */
+.ck-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 1.5rem;
+  border-radius: 28px;
+  background: radial-gradient(circle at 12% 20%, #e6e1ff 0, rgba(230, 225, 255, 0) 55%), linear-gradient(135deg, #f1eeff, #faf9ff);
+  text-align: center;
+}
+.ck-hero-wrap {
+  padding-top: 1.5rem;
+}
+.ck-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.ck-hero-title {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ck-hero-accent {
+  color: var(--ck-primary);
+}
+.ck-hero-text {
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+  color: #475569;
+  font-size: 1rem;
+}
+.ck-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0.3rem 0.3rem 0.3rem 1rem;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-pill);
+  background-color: #fff;
+  box-shadow: 0 6px 20px rgba(91, 63, 216, 0.1);
+  transition: box-shadow var(--ck-transition), border-color var(--ck-transition);
+}
+.ck-search:focus-within {
+  border-color: var(--ck-primary);
+  box-shadow: 0 0 0 3px rgba(91, 63, 216, 0.18);
+}
+.ck-search-icon {
+  flex: none;
+  color: #64748b;
+}
+.ck-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+  font-size: 0.95rem;
+  color: var(--ck-text);
+}
+.ck-search-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: var(--ck-radius-pill);
+  background-color: var(--ck-primary);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color var(--ck-transition);
+}
+.ck-search-btn:hover {
+  background-color: var(--ck-primary-dark);
+}
+.ck-search-btn:focus-visible,
+.ck-view-all:focus-visible,
+.ck-category-tile:focus-visible {
+  outline: 3px solid var(--ck-primary);
+  outline-offset: 2px;
+}
+.ck-hero-art {
+  display: none;
+}
+@media (min-width: 992px) {
+  .ck-hero-art {
+    display: block;
+    position: absolute;
+    right: 2%;
+    bottom: 0.5rem;
+    width: 150px;
+    height: auto;
+  }
+}
+/* Page panels */
+.ck-page {
+  padding-top: 1.5rem;
+}
+.ck-panel {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ck-border);
+  border-radius: 20px;
+  background-color: #fff;
+  box-shadow: 0 6px 24px rgba(91, 63, 216, 0.06);
+}
+.ck-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.ck-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.ck-panel-head .ck-panel-title {
+  margin-bottom: 0;
+}
+.ck-panel-title svg {
+  color: var(--ck-primary);
+  flex: none;
+}
+.ck-view-all {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ck-primary);
+  border-radius: var(--ck-radius-pill);
+  color: var(--ck-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--ck-transition), color var(--ck-transition);
+}
+.ck-view-all:hover {
+  background-color: var(--ck-primary);
+  color: #fff;
+}
+/* Categories */
+.ck-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .ck-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 992px) {
+  .ck-category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.ck-category-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.2rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #cfc8f3;
+  border-radius: 14px;
+  background-color: #fff;
+  color: var(--ck-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color var(--ck-transition), box-shadow var(--ck-transition), transform var(--ck-transition);
+}
+.ck-category-tile:hover {
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary-dark);
+  box-shadow: 0 6px 16px rgba(91, 63, 216, 0.14);
+  transform: translateY(-2px);
+}
+.ck-category-icon {
+  display: inline-flex;
+  flex: none;
+}
+/* Phones: icon above the label, equal-height tiles, labels wrap only between words (never inside one) */
+@media (max-width: 575.98px) {
+  .ck-category-grid {
+    grid-auto-rows: 1fr;
+    gap: 0.6rem;
+  }
+  .ck-category-tile {
+    flex-direction: column;
+    gap: 0.35rem;
+    min-height: 5rem;
+    padding: 0.7rem 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+}
+/* Product card polish (shared by the homepage, products page and chat results) */
+.product-card {
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(91, 63, 216, 0.06);
+}
+.product-card:hover {
+  box-shadow: 0 10px 24px rgba(91, 63, 216, 0.16);
+}
+.product-card-body {
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+.product-card-title {
+  font-size: 0.92rem;
+  font-weight: 500;
+  min-height: 2.7em;
+}
+.product-card-price {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ck-text);
+}
+.badge-condition {
+  background-color: #e4defd;
+  border-color: transparent;
+  color: var(--ck-primary-dark);
+  font-size: 0.72rem;
+}
+.category-label {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--ck-radius-pill);
+  background-color: #f4f3f9;
+  font-size: 0.72rem;
+}
+.ck-chat-results .product-card-title {
+  min-height: 0;
+}
+/* AI Assistant floating button: .ck-chat is position: fixed at right/bottom 24px of the viewport */
+.ck-chat-toggle {
+  background: linear-gradient(135deg, #7c5cf0, #4a31bd);
+  box-shadow: 0 8px 22px rgba(91, 63, 216, 0.4);
+}
+.ck-chat-toggle:hover {
+  background: linear-gradient(135deg, #8b6df5, #5b3fd8);
+}
+.ck-chat-header {
+  background: linear-gradient(135deg, #7c5cf0, #4a31bd);
+}
+/* Footer */
+.ck-footer {
+  border-top: 1px solid var(--ck-border);
+  background: linear-gradient(180deg, #f7f6ff, #efecff);
+}
+
+
+@media (min-width: 992px) {
+  .ck-panel .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ck-search-btn {
+    padding: 0.55rem 1rem;
+  }
+  .ck-search {
+    padding-left: 0.8rem;
+  }
+}
+@media (max-width: 380px) {
+  .ck-hero {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .ck-search-icon,
+  .ck-search-btn svg {
+    display: none;
+  }
+  .ck-search-btn {
+    padding: 0.55rem 0.85rem;
+  }
+}
+
+/* 12. AI assistant redesign + navigation icons ---------------------------------------------------------- */
+/* Floating button: always a circle; the visible label is the .ck-chat-tip pill above it. */
+.ck-chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.ck-chat-toggle {
+  position: relative;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #8b6df5, #4a31bd);
+  box-shadow: 0 10px 24px rgba(91, 63, 216, 0.45), 0 0 0 5px rgba(139, 109, 245, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ck-chat-toggle:hover {
+  background: linear-gradient(135deg, #9b80f7, #5b3fd8);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 28px rgba(91, 63, 216, 0.5), 0 0 0 7px rgba(139, 109, 245, 0.2);
+}
+.ck-chat-toggle-icon,
+.ck-chat-avatar,
+.ck-chat-close > span,
+.ck-chat-send > span,
+.ck-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck-chat-tip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-pill);
+  background-color: #fff;
+  color: var(--ck-primary-dark);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(91, 63, 216, 0.14);
+  pointer-events: none;
+}
+.ck-chat.is-open .ck-chat-tip {
+  display: none;
+}
+/* Short phones and narrow screens: drop the label so it never covers content. */
+@media (max-width: 575.98px) {
+  .ck-chat-tip {
+    display: none;
+  }
+}
+/* Panel: opens above the button, animates in and out, never taller than the viewport. */
+.ck-chat-panel {
+  border: 1px solid var(--ck-border);
+  box-shadow: 0 18px 48px rgba(46, 30, 120, 0.28);
+  transform-origin: bottom right;
+  animation: ck-chat-in 0.22s ease-out;
+}
+.ck-chat-panel.is-closing {
+  animation: ck-chat-out 0.17s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes ck-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ck-chat-out {
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-chat-panel,
+  .ck-chat-panel.is-closing {
+    animation: none;
+  }
+}
+@media (min-width: 576px) {
+  .ck-chat-panel {
+    right: 24px;
+    bottom: 5.75rem;
+    width: 390px;
+    height: 580px;
+    max-height: calc(100vh - 7.5rem);
+    max-height: calc(100dvh - 7.5rem);
+    border-radius: 20px;
+  }
+}
+@media (max-width: 575.98px) {
+  .ck-chat-panel {
+    height: 85vh;
+    height: 85dvh;
+    max-height: 85dvh;
+    border-radius: 20px 20px 0 0;
+    transform-origin: bottom center;
+  }
+}
+/* Header */
+.ck-chat-header {
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, #7c5cf0, #4a31bd);
+}
+.ck-chat-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.ck-chat-avatar {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.ck-chat-heading-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ck-chat-title {
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.ck-chat-subtitle {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.75rem;
+}
+.ck-chat-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border-radius: 50%;
+  transition: background-color var(--ck-transition);
+}
+.ck-chat-close:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+/* Messages */
+.ck-chat-messages {
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: #f7f6ff;
+}
+.ck-chat-msg {
+  max-width: 85%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.ck-chat-msg-user {
+  background: linear-gradient(135deg, #6d4de6, #4a31bd);
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 3px 10px rgba(91, 63, 216, 0.25);
+}
+.ck-chat-msg-bot {
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 4px rgba(91, 63, 216, 0.08);
+}
+.ck-chat-msg-error {
+  border: 1px solid #fecaca;
+}
+.ck-chat-example {
+  border-color: #cfc8f3;
+  transition: background-color var(--ck-transition);
+}
+.ck-chat-example:hover:not(:disabled) {
+  background-color: #ddd6fe;
+}
+/* Input area: pinned to the bottom of the panel */
+.ck-chat-form {
+  flex: none;
+  padding: 0.75rem 1rem 0.6rem;
+  background-color: #fff;
+}
+.ck-chat-inputbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-pill);
+  background-color: #faf9ff;
+  transition: border-color var(--ck-transition), box-shadow var(--ck-transition);
+}
+.ck-chat-inputbar:focus-within {
+  border-color: var(--ck-primary);
+  box-shadow: 0 0 0 3px rgba(91, 63, 216, 0.15);
+}
+.ck-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  color: var(--ck-text);
+}
+.ck-chat-send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c5cf0, #4a31bd);
+  color: #fff;
+  transition: transform var(--ck-transition), opacity var(--ck-transition);
+}
+.ck-chat-send:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+.ck-chat-send:disabled {
+  opacity: 0.55;
+}
+.ck-chat-send:focus-visible {
+  outline: 3px solid var(--ck-primary);
+  outline-offset: 2px;
+}
+.ck-chat-counter {
+  margin-top: 0.25rem;
+  padding-right: 0.5rem;
+}
+/* Navbar icons */
+.ck-navbar .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ck-navbar .nav-link .ck-nav-icon svg {
+  transition: transform var(--ck-transition);
+}
+.ck-navbar .nav-link:hover .ck-nav-icon svg {
+  transform: translateY(-1px);
+}
+.ck-navbar .nav-link .badge {
+  margin-left: 0.15rem !important;
+}
+
+/* Nine logged-in links plus icons: tighten the navbar between 992px and 1199px so it never overflows. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ck-navbar .navbar-nav {
+    gap: 0;
+  }
+  .ck-navbar .nav-link {
+    gap: 0.3rem;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.85rem;
+  }
+  .ck-navbar .nav-link.active::after {
+    left: 0.4rem;
+    right: 0.4rem;
+  }
+  .ck-navbar .ck-nav-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.ck-navbar .nav-link span {
+  white-space: nowrap;
+}
+.ck-navbar .badge.text-bg-primary {
+  background-color: var(--ck-primary) !important;
+}
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  .ck-navbar .ck-nav-icon {
+    display: none;
+  }
+}
+
+/* 13. Site-wide design system: one purple/lavender theme for every page --------------------------------
+   Bootstrap's own variables are re-pointed at the CampusKart tokens, so every Bootstrap component that the
+   pages (and the JavaScript that builds them) already use picks up the theme without any markup change. */
+:root {
+  --bs-primary: #5b3fd8;
+  --bs-primary-rgb: 91, 63, 216;
+  --bs-link-color: var(--ck-primary);
+  --bs-link-color-rgb: 91, 63, 216;
+  --bs-link-hover-color: var(--ck-primary-dark);
+  --bs-link-hover-color-rgb: 74, 49, 189;
+  --bs-body-color: var(--ck-text);
+  --bs-body-bg: var(--ck-bg);
+  --bs-border-color: var(--ck-border);
+  --bs-border-radius: 12px;
+  --bs-border-radius-sm: 10px;
+  --bs-border-radius-lg: 16px;
+  --bs-focus-ring-color: rgba(91, 63, 216, 0.2);
+  --ck-accent: #5b3fd8; /* the old teal accent now follows the primary purple */
+  --ck-accent-dark: #4a31bd;
+  --ck-accent-soft: #ede9fe;
+  --ck-radius-card: 18px;
+  --ck-shadow-card: 0 6px 24px rgba(91, 63, 216, 0.06);
+}
+/* Page frame: footer sits at the bottom on short pages, content width matches the homepage */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main.container {
+  flex: 1 0 auto;
+  margin-bottom: 2.5rem;
+}
+#ck-footer {
+  margin-top: auto !important;
+}
+/* Typography */
+h1,
+.h1,
+.h3 {
+  letter-spacing: -0.01em;
+}
+main h1.h3,
+main h1.h4 {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+main h1.h4 {
+  font-size: 1.4rem;
+}
+main h2.h5,
+main h2.h6 {
+  font-weight: 700;
+}
+.text-muted {
+  color: #64748b !important;
+}
+a {
+  text-underline-offset: 3px;
+}
+/* Buttons: pill shaped like the homepage controls */
+.btn {
+  --bs-btn-border-radius: 999px;
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-x: 1.1rem;
+  transition: background-color var(--ck-transition), border-color var(--ck-transition), color var(--ck-transition), box-shadow var(--ck-transition), transform var(--ck-transition);
+}
+.btn-sm {
+  --bs-btn-padding-x: 0.85rem;
+}
+.btn-lg {
+  --bs-btn-padding-x: 1.6rem;
+}
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-focus-shadow-rgb: 91, 63, 216;
+  box-shadow: 0 4px 12px rgba(91, 63, 216, 0.22);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+.btn-outline-primary {
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-focus-shadow-rgb: 91, 63, 216;
+}
+.btn-outline-secondary {
+  --bs-btn-color: #475569;
+  --bs-btn-border-color: #cfc8f3;
+  --bs-btn-hover-bg: var(--ck-primary-soft);
+  --bs-btn-hover-color: var(--ck-primary-dark);
+  --bs-btn-hover-border-color: #cfc8f3;
+  --bs-btn-active-bg: var(--ck-primary-soft);
+  --bs-btn-active-color: var(--ck-primary-dark);
+  --bs-btn-active-border-color: #cfc8f3;
+}
+.btn-success {
+  --bs-btn-bg: #16a34a;
+  --bs-btn-border-color: #16a34a;
+  --bs-btn-hover-bg: #15803d;
+  --bs-btn-hover-border-color: #15803d;
+  --bs-btn-active-bg: #15803d;
+  --bs-btn-active-border-color: #15803d;
+}
+.btn-outline-danger {
+  --bs-btn-color: #dc2626;
+  --bs-btn-border-color: #fca5a5;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--ck-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* Forms */
+.form-label {
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+}
+.form-control,
+.form-select {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #d9d4f2;
+  border-radius: 12px;
+  background-color: #fff;
+  color: var(--ck-text);
+  transition: border-color var(--ck-transition), box-shadow var(--ck-transition);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ck-primary);
+  box-shadow: 0 0 0 3px rgba(91, 63, 216, 0.18);
+}
+.form-control::placeholder {
+  color: #94a3b8;
+}
+.form-control-sm,
+.form-select-sm {
+  padding: 0.35rem 0.7rem;
+  border-radius: 10px;
+}
+.form-text {
+  color: #64748b;
+}
+.form-check-input:checked {
+  background-color: var(--ck-primary);
+  border-color: var(--ck-primary);
+}
+.form-check-input:focus {
+  border-color: var(--ck-primary);
+  box-shadow: 0 0 0 3px rgba(91, 63, 216, 0.18);
+}
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: #dc2626;
+}
+input[type='file'].form-control {
+  padding: 0.45rem 0.7rem;
+}
+input[type='file']::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary-dark);
+  font-weight: 600;
+}
+/* Cards and panels */
+.ck-card {
+  border-radius: var(--ck-radius-card);
+  box-shadow: var(--ck-shadow-card);
+}
+.ck-card.d-flex {
+  transition: box-shadow var(--ck-transition), border-color var(--ck-transition);
+}
+.ck-card.d-flex:hover {
+  border-color: #cfc8f3;
+  box-shadow: 0 10px 28px rgba(91, 63, 216, 0.1);
+}
+.ck-card img.rounded.border,
+.table img.rounded.border {
+  border-radius: 12px !important;
+  border-color: var(--ck-border) !important;
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--ck-img-bg);
+}
+/* Alerts */
+.alert {
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+.alert-info {
+  --bs-alert-color: #3b2a99;
+  --bs-alert-bg: #f1eefc;
+  --bs-alert-border-color: #ddd6fe;
+  --bs-alert-link-color: #3b2a99;
+}
+.alert-danger {
+  --bs-alert-color: #991b1b;
+  --bs-alert-bg: #fef2f2;
+  --bs-alert-border-color: #fecaca;
+}
+.alert-success {
+  --bs-alert-color: #166534;
+  --bs-alert-bg: #f0fdf4;
+  --bs-alert-border-color: #bbf7d0;
+}
+/* Badges: soft pills; success, info and warning keep their meaning in softened tones */
+.badge {
+  padding: 0.35em 0.7em;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.badge.text-bg-success {
+  background-color: #dcfce7 !important;
+  color: #166534 !important;
+}
+.badge.text-bg-info {
+  background-color: #ede9fe !important;
+  color: #4a31bd !important;
+}
+.badge.text-bg-warning {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+}
+.badge.text-bg-primary {
+  background-color: var(--ck-primary) !important;
+  color: #fff !important;
+}
+/* Pagination */
+.pagination {
+  gap: 0.35rem;
+}
+.page-link {
+  min-width: 2.4rem;
+  border: 1px solid var(--ck-border);
+  border-radius: 999px !important;
+  color: var(--ck-primary);
+  text-align: center;
+  transition: background-color var(--ck-transition), color var(--ck-transition);
+}
+.page-link:hover {
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary-dark);
+  border-color: #cfc8f3;
+}
+.page-item.active .page-link {
+  background-color: var(--ck-primary);
+  border-color: var(--ck-primary);
+  color: #fff;
+}
+.page-item.disabled .page-link {
+  background-color: #f6f5fb;
+  color: #a1a1b5;
+}
+.page-link:focus {
+  box-shadow: 0 0 0 3px rgba(91, 63, 216, 0.18);
+}
+/* Tables (admin) */
+.table-responsive {
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-card);
+  background-color: #fff;
+  box-shadow: var(--ck-shadow-card);
+}
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #f7f6ff;
+  --bs-table-border-color: #eeeaf9;
+  margin-bottom: 0;
+}
+.table > thead > tr > th {
+  background-color: #f4f1ff;
+  color: #4a31bd;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom-color: #e4e0f5;
+}
+.table > :not(caption) > * > * {
+  padding: 0.8rem 1rem;
+}
+.table > tbody > tr:last-child > * {
+  border-bottom-width: 0;
+}
+/* Admin section tabs */
+.nav-pills {
+  gap: 0.4rem;
+  --bs-nav-pills-border-radius: 999px;
+  --bs-nav-pills-link-active-bg: var(--ck-primary);
+  --bs-nav-pills-link-active-color: #fff;
+}
+.nav-pills .nav-link {
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--ck-border);
+  background-color: #fff;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color var(--ck-transition), color var(--ck-transition);
+}
+.nav-pills .nav-link:hover {
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary-dark);
+}
+.nav-pills .nav-link.active {
+  border-color: var(--ck-primary);
+  background-color: var(--ck-primary);
+  box-shadow: 0 4px 12px rgba(91, 63, 216, 0.25);
+  color: #fff;
+}
+/* Admin dashboard stat cards */
+.ck-card.h-100 .h2 {
+  font-weight: 800;
+  color: var(--ck-primary-dark);
+}
+/* Offcanvas (mobile filters) */
+.offcanvas {
+  --bs-offcanvas-border-color: var(--ck-border);
+}
+.offcanvas-header {
+  border-bottom: 1px solid var(--ck-border);
+}
+@media (min-width: 992px) {
+  #filters-panel .offcanvas-body {
+    padding: 1.25rem;
+    border: 1px solid var(--ck-border);
+    border-radius: var(--ck-radius-card);
+    background-color: #fff;
+    box-shadow: var(--ck-shadow-card);
+  }
+}
+/* Product list toolbar */
+#sort-select {
+  border-radius: 999px;
+  padding-left: 1rem;
+}
+/* Product detail */
+#product-detail {
+  padding: 1.5rem;
+  border: 1px solid var(--ck-border);
+  border-radius: 22px;
+  background-color: #fff;
+  box-shadow: var(--ck-shadow-card);
+}
+#product-image {
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 16px !important;
+  background-color: var(--ck-img-bg);
+}
+#product-title {
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+#product-price {
+  font-size: 1.9rem;
+  color: var(--ck-primary-dark);
+}
+#product-actions .btn {
+  min-width: 11rem;
+}
+main > a.d-inline-block[href='/products.html'] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ck-border);
+  border-radius: 999px;
+  background-color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+main > a.d-inline-block[href='/products.html']::before {
+  content: '\2190';
+}
+main > a.d-inline-block[href='/products.html']:hover {
+  background-color: var(--ck-primary-soft);
+}
+/* Profile details list */
+dl.row dt {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+dl.row dd {
+  font-weight: 500;
+}
+dl.row > * {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+@media (min-width: 576px) {
+  dl.row > * {
+    border-bottom: 1px solid #f0edfa;
+  }
+  dl.row > dd:last-child,
+  dl.row > dt:nth-last-child(2) {
+    border-bottom: 0;
+  }
+}
+/* Add-product image preview */
+#image-preview {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--ck-img-bg);
+  border-radius: 14px !important;
+  border-color: var(--ck-border) !important;
+}
+/* Authentication pages and 404: centred card on a soft lavender background */
+.ck-auth-card h1,
+.ck-auth-card .ck-auth-icon {
+  text-align: center;
+}
+.ck-auth-page > .row {
+  align-items: center;
+}
+.ck-auth-card {
+  padding: 2rem;
+  border-radius: 24px;
+  box-shadow: 0 16px 48px rgba(91, 63, 216, 0.12);
+}
+.ck-auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border: 1.5px solid var(--ck-primary);
+  border-radius: 14px;
+  background-color: var(--ck-primary-soft);
+  color: var(--ck-primary);
+}
+.ck-auth-card h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.ck-auth-card .btn-primary {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+/* Empty, loading and error states */
+.spinner-border {
+  color: var(--ck-primary);
+}
+.text-center.py-5.text-muted,
+.text-center.py-4 .alert {
+  border-radius: 14px;
+}
+/* Mobile refinements */
+@media (max-width: 575.98px) {
+  main h1.h3 {
+    font-size: 1.5rem;
+  }
+  #product-title {
+    font-size: 1.4rem;
+  }
+  main .btn-sm {
+    --bs-btn-padding-y: 0.45rem;
+  }
+  #product-detail {
+    padding: 1rem;
+  }
+  .ck-auth-card {
+    padding: 1.5rem;
+  }
+  .ck-card.d-flex {
+    padding: 1rem;
+  }
+  #product-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+.ck-auth-card > .ck-auth-icon {
+  display: flex;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ck-auth-card.text-center {
+  text-align: center;
+}
+
+
+/* My listings: the product card and its action bar read as one card */
+.product-grid > .d-flex.flex-column.gap-2 {
+  gap: 0 !important;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(91, 63, 216, 0.06);
+}
+.product-grid > .d-flex.flex-column > .flex-grow-1 .product-card {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+.product-grid > .d-flex.flex-column > .flex-grow-1 .product-card:hover {
+  transform: none;
+}
+.product-grid > .d-flex.flex-column > .ck-card.p-2 {
+  padding: 0.75rem 0.9rem !important;
+  border-top: 1px dashed #e4e0f5;
+  border-radius: 0 0 14px 14px;
+  box-shadow: none;
+}
+/* Profile details: plain rows (the column gutters made row dividers misalign) */
+dl.row > * {
+  border-bottom: 0 !important;
+}
+
+/* Order cards on phones: the status badge and the action buttons wrap under the order details, so left-align them together */
+@media (max-width: 575.98px) {
+  .ck-card.d-flex > .d-flex.flex-column.align-items-end {
+    align-items: flex-start !important;
+    width: 100%;
+  }
+  .ck-card.d-flex > .d-flex.flex-column.align-items-end > .justify-content-end {
+    justify-content: flex-start !important;
+  }
+}
+/* Empty cart: the message spans the full width so it is centred on the page, not inside the 8-column item list */
+.ck-cart-empty > .col-lg-8 {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.ck-cart-empty > .col-lg-4 {
+  display: none;
+}
+
+/* Text typed by users (titles, names, e-mail addresses) can be a single very long word: let it break instead of widening the page */
+#product-title,
+#product-description,
+#seller-name,
+#seller-department,
+.ck-card .flex-grow-1,
+dl.row dd {
+  overflow-wrap: anywhere;
+}
+.ck-card.d-flex > .flex-grow-1 {
+  min-width: 0;
+}
+
+/* Touch screens: form fields of at least 16px stop iOS Safari from zooming into the page when a field is focused */
+@media (max-width: 768px) {
+  .ck-search-input,
+  .ck-chat-input,
+  #categories-results input {
+    font-size: 1rem;
+  }
+}
+
+/* Toasts are 350px wide in Bootstrap: keep the stack inside narrow screens (it is pinned to the right edge) */
+#ck-toast-container {
+  max-width: 100%;
+}
+
+/* Admin category rename: the input keeps a usable width; the table scrolls inside its own box when it needs more room */
+#categories-results tbody input.form-control {
+  min-width: 11rem;
+}
+
+/* Admin category icon preview (shown while the admin types a name and in the category table) */
+.ck-cat-preview-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--ck-primary);
+  opacity: 0.85;
+  vertical-align: middle;
+}
+.ck-cat-rename-group input.form-control {
+  flex: 1 1 0;
+  min-width: 7rem;
+}
+
+/* Admin categories: on very narrow screens the icon sits above the category name so the name can use the full cell width */
+@media (max-width: 575.98px) {
+  #categories-results tbody td[data-role="name"] .ck-cat-preview-wrap {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
 }

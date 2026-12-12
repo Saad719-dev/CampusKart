@@ -80,6 +80,7 @@ CampusKart WF Project/   (repository root)
     ├── demo/                (tracked in Git: sample images used only by scripts/seed.js)
     ├── uploads/.gitkeep     (runtime uploads only; contents are not tracked)
     ├── js/       api.js  auth.js  ui.js  cart.js  layout.js  chatbot.js
+    │             category-icons.js    ← shared icon engine (homepage + admin)
     │             + one file per page: home.js login.js signup.js products.js product.js
     │               cart-page.js checkout.js my-orders.js my-listings.js incoming-orders.js
     │               add-product.js profile.js
@@ -89,6 +90,10 @@ CampusKart WF Project/   (repository root)
     └── *.html    index login signup products product cart checkout
                   my-orders my-listings incoming-orders add-product profile 404
 ```
+
+**Category icon engine (`public/js/category-icons.js`):** the single source of truth for icon assignment. Loaded on the homepage and the admin categories page. Exposes `window.CategoryIcons` with `resolve(name)`, `html(name, {size})`, `explain(name)`, `svg(key, {size})`, `label(key)` and `keys()`. Icons are derived from the category name at render time; nothing is stored in the database or hard-coded in HTML. The engine handles Unicode normalisation, plural reduction, 2 029 keyword terms across 142 icons, priority scoring, typo tolerance (Damerau–Levenshtein, 1 error) and partial/prefix matching. Unknown names produce the generic tag icon.
+
+**Tests (`tests/category-icons.test.js`):** a plain Node script with 1 758 assertions covering 411 named cases, singular/plural pairs, case/spacing/punctuation invariance, hostile inputs, registry integrity, rule consistency and a performance check (3 000 names in ≤ 70 ms). Run with `node tests/category-icons.test.js`. Exit code 0 = all pass.
 
 **Admin script path (single rule):** the five admin page scripts live in `public/admin/js/` and are loaded by the admin pages as `/admin/js/admin-<page>.js` (for example `/admin/js/admin-users.js`). They use the shared scripts from `public/js/` (`/js/api.js`, `/js/auth.js`, `/js/ui.js`, `/js/layout.js`). No admin page script is placed in `public/js/`.
 

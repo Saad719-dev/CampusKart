@@ -37,6 +37,24 @@
 
   var started = false;
   var busy = false;
+  // Outline icons (Lucide style, drawn inline so no icon library is needed). Static strings only.
+  var ICON_OPEN = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  var ICON_PATHS = {
+    bot: '<path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/>',
+    send: '<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+    minimize: '<path d="m6 9 6 6 6-6"/>',
+  };
+  function iconHtml(name, size) {
+    return ICON_OPEN.split('{s}').join(String(size)) + ICON_PATHS[name] + '</svg>';
+  }
+  function iconSpan(name, size, className) {
+    var span = make('span', className || 'ck-chat-icon');
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = iconHtml(name, size); // fixed markup from this file, never server or user text
+    return span;
+  }
+  var closing = false;
+  var CLOSE_MS = 170;
   var root, toggle, panel, closeButton, messages, form, input, sendButton, counter, exampleButton;
 
   function make(tag, className, text) {
@@ -47,7 +65,7 @@
   }
 
   function isOpen() {
-    return !panel.hidden;
+    return !panel.hidden && !closing;
   }
 
   function scrollToEnd() {
@@ -212,7 +230,13 @@
   }
 
   // ---- open / close -----------------------------------------------------------------------
+  function finishClose() {
+    panel.hidden = true;
+    panel.classList.remove('is-closing');
+    closing = false;
+  }
   function open() {
+    if (closing) finishClose();
     panel.hidden = false;
     root.classList.add('is-open');
     toggle.setAttribute('aria-expanded', 'true');
@@ -221,10 +245,18 @@
   }
 
   function close() {
-    panel.hidden = true;
+    if (panel.hidden || closing) return;
     root.classList.remove('is-open');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.focus();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishClose();
+      return;
+    }
+    closing = true;
+    panel.classList.add('is-closing');
+    setTimeout(finishClose, CLOSE_MS);
   }
 
   // ---- building the widget ----------------------------------------------------------------
@@ -237,10 +269,11 @@
     toggle.id = 'ck-chat-toggle';
     toggle.setAttribute('aria-controls', 'ck-chat-panel');
     toggle.setAttribute('aria-expanded', 'false');
-    var icon = make('span', '', '\uD83D\uDCAC');
-    icon.setAttribute('aria-hidden', 'true');
-    toggle.appendChild(icon);
-    toggle.appendChild(make('span', '', 'Ask CampusKart AI'));
+    toggle.appendChild(iconSpan('bot', 28, 'ck-chat-toggle-icon'));
+    toggle.appendChild(make('span', 'visually-hidden', 'Ask CampusKart AI'));
+    // Small visible label above the button (the button itself keeps its accessible name).
+    var tip = make('span', 'ck-chat-tip', 'Ask AI Assistant');
+    tip.setAttribute('aria-hidden', 'true');
 
     panel = make('section', 'ck-chat-panel');
     panel.id = 'ck-chat-panel';
@@ -252,10 +285,17 @@
     var header = make('div', 'ck-chat-header');
     var title = make('h2', 'ck-chat-title', 'CampusKart Assistant');
     title.id = 'ck-chat-title';
-    closeButton = make('button', 'ck-chat-close', '\u00D7');
+    var heading = make('div', 'ck-chat-heading');
+    heading.appendChild(iconSpan('bot', 22, 'ck-chat-avatar'));
+    var headingText = make('div', 'ck-chat-heading-text');
+    headingText.appendChild(title);
+    headingText.appendChild(make('span', 'ck-chat-subtitle', 'Finds listings for you'));
+    heading.appendChild(headingText);
+    closeButton = make('button', 'ck-chat-close');
     closeButton.type = 'button';
     closeButton.setAttribute('aria-label', 'Close chat');
-    header.appendChild(title);
+    closeButton.appendChild(iconSpan('minimize', 20));
+    header.appendChild(heading);
     header.appendChild(closeButton);
 
     messages = make('div', 'ck-chat-messages');
@@ -276,8 +316,8 @@
     form.setAttribute('novalidate', '');
     var label = make('label', 'visually-hidden', 'Your message');
     label.setAttribute('for', 'ck-chat-input');
-    var group = make('div', 'input-group');
-    input = make('input', 'form-control');
+    var group = make('div', 'ck-chat-inputbar');
+    input = make('input', 'ck-chat-input');
     input.type = 'text';
     input.id = 'ck-chat-input';
     input.name = 'message';
@@ -285,8 +325,10 @@
     input.setAttribute('autocomplete', 'off');
     input.setAttribute('placeholder', 'e.g. ' + EXAMPLE);
     input.setAttribute('aria-describedby', 'ck-chat-counter');
-    sendButton = make('button', 'btn btn-primary', 'Send');
+    sendButton = make('button', 'ck-chat-send');
     sendButton.type = 'submit';
+    sendButton.setAttribute('aria-label', 'Send');
+    sendButton.appendChild(iconSpan('send', 18));
     group.appendChild(input);
     group.appendChild(sendButton);
     counter = make('div', 'ck-chat-counter', '0/' + MAX_LENGTH);
@@ -299,6 +341,7 @@
     panel.appendChild(messages);
     panel.appendChild(form);
     root.appendChild(panel);
+    root.appendChild(tip);
     root.appendChild(toggle);
 
     // ---- events (no inline handlers) ----
