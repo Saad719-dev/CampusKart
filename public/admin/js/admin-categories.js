@@ -100,6 +100,7 @@
     if (editing) {
       var input = make('input', 'form-control form-control-sm');
       input.type = 'text';
+      input.setAttribute('maxlength', '40');
       input.value = editTyped !== null ? editTyped : category.name;
       input.setAttribute('aria-label', 'New name for ' + category.name);
       input.setAttribute('data-role', 'edit-input');
@@ -276,10 +277,20 @@
   addForm.addEventListener('submit', async function (event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
     if (adding) return; // a request is already running
+    var name = addInput.value.trim();
+    if (name === '') {
+      addError.textContent = 'Category name is required';
+      addInput.focus();
+      return;
+    }
+    if (name.length > 40) {
+      addError.textContent = 'Category name must be 40 characters or fewer';
+      addInput.focus();
+      return;
+    }
     adding = true; // set at once, so a second submit cannot start another request
     addButton.disabled = true;
     addError.textContent = '';
-    var name = addInput.value.trim();
     try {
       await window.api('/admin/categories', { method: 'POST', body: { name: name } });
       addInput.value = '';
@@ -305,6 +316,18 @@
     var id = category._id;
     if (busyIds[id]) return; // a request for this category is already running
     var name = typeof input.value === 'string' ? input.value.trim() : '';
+    if (name === '') {
+      editError = 'Category name is required';
+      editTyped = name;
+      render();
+      return;
+    }
+    if (name.length > 40) {
+      editError = 'Category name must be 40 characters or fewer';
+      editTyped = name;
+      render();
+      return;
+    }
     busyIds[id] = true; // set at once, so a second click cannot start another request
     setRowBusy(id, true);
     var reload = false;

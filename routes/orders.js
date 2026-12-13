@@ -56,32 +56,41 @@ async function orderOne(buyer, productId) {
   const refused = (message) => ({ productId, ok: false, message });
   if (!isValidObjectId(productId)) return refused(REASONS.notFound);
 
-  const product = await Product.findById(productId).select('title price seller status').lean();
-  if (!product) return refused(REASONS.notFound);
-  const seller = await User.findById(product.seller).select('name isBlocked').lean();
-  if (!seller) return refused(REASONS.notFound); // the seller account is gone
-  if (product.status !== 'available') return refused(REASONS.sold);
-  if (String(product.seller) === String(buyer._id)) return refused(REASONS.own);
-  if (seller.isBlocked) return refused(REASONS.sellerUnavailable);
-
   try {
-    const order = await Order.create({
-      buyer: buyer._id,
-      seller: seller._id,
-      product: product._id,
-      productTitle: product.title,
-      price: product.price,
-      buyerName: buyer.name,
-      sellerName: seller.name,
+    return await runInTransaction(async (session) => {
+      const product = await Product.findById(productId).select('title price seller status').session(session).lean();
+      if (!product) return refused(REASONS.notFound);
+      const seller = await User.findById(product.seller).select('name isBlocked').session(session).lean();
+      if (!seller) return refused(REASONS.notFound);
+      if (product.status !== 'available') return refused(REASONS.sold);
+      if (String(product.seller) === String(buyer._id)) return refused(REASONS.own);
+      if (seller.isBlocked) return refused(REASONS.sellerUnavailable);
+
+      const claimed = await Product.findOneAndUpdate(
+        { _id: product._id, status: 'available' },
+        { $inc: { listingRevision: 1 } },
+        { new: false, session }
+      ).lean();
+      if (!claimed) return refused(REASONS.sold);
+
+      const orders = await Order.create([{
+        buyer: buyer._id,
+        seller: seller._id,
+        product: product._id,
+        productTitle: product.title,
+        price: product.price,
+        buyerName: buyer.name,
+        sellerName: seller.name,
+      }], { session });
+      return { productId, ok: true, orderId: String(orders[0]._id) };
     });
-    return { productId, ok: true, orderId: String(order._id) };
   } catch (err) {
     // 11000 = the partial unique index {buyer, product} where status is Pending: this buyer already has one
     // (this also stops two simultaneous requests from creating two).
     if (err && err.code === 11000) return refused(REASONS.alreadyPending);
     // The data came from the database, so a validation failure here is a server problem, not the buyer's mistake.
     if (err instanceof mongoose.Error.ValidationError) throw new Error('An order could not be built from the stored data');
-    throw err; // anything else (a database problem) becomes the standard 500
+    throw err;
   }
 }
 
@@ -219,7 +228,11 @@ async function acceptOrder(order) {
     if (claimed.modifiedCount !== 1) throw new HttpError(400, 'Order is not pending');
 
     // (b) claim the product. A missing or already sold product does not match.
-    const sold = await Product.updateOne({ _id: order.product, status: 'available' }, { $set: { status: 'sold' } }, { session });
+    const sold = await Product.updateOne(
+      { _id: order.product, status: 'available' },
+      { $set: { status: 'sold' }, $inc: { listingRevision: 1 } },
+      { session }
+    );
     if (sold.modifiedCount !== 1) throw new HttpError(409, 'This item has already been sold', 'ALREADY_SOLD');
 
     // (c) every other Pending order for the same product is rejected.

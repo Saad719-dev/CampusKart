@@ -4,7 +4,7 @@
 
 CampusKart is a university-student marketplace where students buy and sell used or new items — books, electronics, stationery, accessories, sports gear and more. Students list items with optional photos, search and filter them, add them to a personal cart and place pay-at-campus-pickup orders. Sellers accept, reject and complete those orders. Two AI features use Google Gemini on the backend: a description generator for new listings and a shopping assistant that understands English and Roman Urdu. An admin panel manages users, products, orders and categories.
 
-Built with Node.js, Express 4, MongoDB Atlas (Mongoose 8) and a plain HTML / CSS / JavaScript frontend with Bootstrap 5. One server handles both the web pages and the API (no separate frontend build step).
+Built with Node.js, Express 4, MongoDB Atlas (Mongoose 9) and a plain HTML / CSS / JavaScript frontend with Bootstrap 5. One server handles both the web pages and the API (no separate frontend build step).
 
 ---
 
@@ -115,25 +115,26 @@ While an admin types a new category name in the add field or the rename input, a
 
 ## Prerequisites
 
-- **Node.js LTS 20 or newer** (Mongoose 8 needs 16.20+, Multer 2 needs 10.16+).
+- **Node.js 20.19 or newer** (Mongoose 9.13 requires Node 20.19+, Multer 2 requires 10.16+).
 - **A MongoDB Atlas cluster.** Atlas is required: accepting an order, marking a product as sold, deleting a product and several admin operations use MongoDB **transactions**, which need a replica set. Free-tier Atlas clusters are replica sets. In Atlas, allow your IP address under **Network Access**.
 - **A Google Gemini API key** for the two AI features (the rest of the site works without it).
 
 ### Package versions
 
-| Package | Major | Note |
-|---|---|---|
-| `express` | 4 | Express 5 is not used |
-| `mongoose` | 8 | Provides transactions on Atlas replica sets |
-| `dotenv` | 16 | |
-| `cors` | 2 | |
-| `bcryptjs` | 2 | |
-| `jsonwebtoken` | 9 | |
-| `multer` | 2 | |
-| `helmet` | 8 | |
-| `express-rate-limit` | 7 | Compatible with Express 4 |
-| `@google/genai` | 1 | Gemini SDK |
-| `nodemon` (dev) | 3 | Used by `npm run dev` |
+| Package | Final version | Note |
+|---|---:|---|
+| `express` | 4.22.3 | Express 5 is not used |
+| `mongoose` | 9.13.4 | Provides transactions on Atlas replica sets |
+| `mongodb` | 7.9.1 | Mongoose nested MongoDB driver |
+| `dotenv` | 16.6.1 | |
+| `cors` | 2.8.6 | |
+| `bcryptjs` | 2.4.3 | |
+| `jsonwebtoken` | 9.0.3 | |
+| `multer` | 2.5.0 | |
+| `helmet` | 8.3.0 | |
+| `express-rate-limit` | 7.5.1 | Compatible with Express 4 |
+| `@google/genai` | 1.52.0 | Gemini SDK |
+| `nodemon` (dev) | 3.1.11 | Used by `npm run dev` |
 
 ---
 
@@ -183,7 +184,22 @@ All variables are listed, without values, in `.env.example`.
 | `npm start` | `node server.js` |
 | `npm run dev` | `nodemon server.js` (restarts on file save; type `rs` + Enter to restart manually) |
 | `npm run seed` | `node scripts/seed.js` (seeds admin, categories, demo users and products) |
-| `node tests/category-icons.test.js` | Category icon regression suite (no other dependencies needed) |
+| `npm test` | Runs the category icon regression suite |
+| `npm run check:js` | Checks project JavaScript files for syntax errors |
+
+The category icon suite and JavaScript syntax check require no database or Gemini credentials.
+
+### Final verification status
+
+Latest repository checks:
+
+- `npm test`: 1,758 checks passed, 0 failed.
+- `npm run check:js`: 52 JavaScript files checked, 0 syntax failures.
+- `npm audit`: 0 vulnerabilities.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Isolated MongoDB transaction and Express startup checks passed using a temporary database.
+
+Gemini was not live-tested, browser workflows were not comprehensively automated, and no penetration test or production security certification was performed.
 
 When the server prints `Connected to MongoDB` and `Server running on port 5000`, open **<http://localhost:5000>**. Admin pages are under `/admin/dashboard.html` (log in with the admin account first). `GET /api/health` answers `{ "status": "OK" }`.
 

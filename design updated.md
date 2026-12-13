@@ -41,7 +41,7 @@ Packages: `express mongoose dotenv cors bcryptjs jsonwebtoken multer helmet expr
 
 | Package | Major | Note |
 |---|---|---|
-| Node.js | LTS 20 or newer | Mongoose 8 needs 16.20+, Multer 2 needs 10.16+ |
+| Node.js | 20.19 or newer | Mongoose 9.13 needs 20.19+, Multer 2 needs 10.16+ |
 | `express` | 4 | Stays on 4 so `asyncHandler` and `req.query` behave as designed; Express 5 is not used |
 | `mongoose` | 8 | Provides `connection.transaction()`; works with Atlas replica sets |
 | `dotenv` | 16 | |
@@ -93,7 +93,7 @@ CampusKart WF Project/   (repository root)
 
 **Category icon engine (`public/js/category-icons.js`):** the single source of truth for icon assignment. Loaded on the homepage and the admin categories page. Exposes `window.CategoryIcons` with `resolve(name)`, `html(name, {size})`, `explain(name)`, `svg(key, {size})`, `label(key)` and `keys()`. Icons are derived from the category name at render time; nothing is stored in the database or hard-coded in HTML. The engine handles Unicode normalisation, plural reduction, 2 029 keyword terms across 142 icons, priority scoring, typo tolerance (Damerau–Levenshtein, 1 error) and partial/prefix matching. Unknown names produce the generic tag icon.
 
-**Tests (`tests/category-icons.test.js`):** a plain Node script with 1 758 assertions covering 411 named cases, singular/plural pairs, case/spacing/punctuation invariance, hostile inputs, registry integrity, rule consistency and a performance check (3 000 names in ≤ 70 ms). Run with `node tests/category-icons.test.js`. Exit code 0 = all pass.
+**Tests (`tests/category-icons.test.js`):** a plain Node script with 1,758 assertions covering 411 named cases, singular/plural pairs, case/spacing/punctuation invariance, hostile inputs, registry integrity, rule consistency and a performance check. Run with `npm test`. Exit code 0 = all pass. JavaScript syntax can be checked with `npm run check:js`.
 
 **Admin script path (single rule):** the five admin page scripts live in `public/admin/js/` and are loaded by the admin pages as `/admin/js/admin-<page>.js` (for example `/admin/js/admin-users.js`). They use the shared scripts from `public/js/` (`/js/api.js`, `/js/auth.js`, `/js/ui.js`, `/js/layout.js`). No admin page script is placed in `public/js/`.
 

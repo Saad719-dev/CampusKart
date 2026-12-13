@@ -329,7 +329,11 @@ router.put(
       if (changed.modifiedCount !== 1) throw new HttpError(409, 'Order is not a stuck order');
 
       if (status === 'Rejected') {
-        await Product.updateOne({ _id: order.product, status: 'sold' }, { $set: { status: 'available' } }, { session });
+        await Product.updateOne(
+          { _id: order.product, status: 'sold' },
+          { $set: { status: 'available' }, $inc: { listingRevision: 1 } },
+          { session }
+        );
       }
     });
 
@@ -407,24 +411,33 @@ router.put(
   asyncHandler(async (req, res) => {
     const id = req.params.id;
     if (!isValidObjectId(id)) throw new HttpError(404, 'Category not found');
-    const category = await Category.findById(id).select('name').lean();
-    if (!category) throw new HttpError(404, 'Category not found');
     const name = readCategoryName(req.body);
-
-    const used = await Product.countDocuments({ category: category.name });
-    if (name === category.name) return res.json({ category: { _id: category._id, name: category.name, productCount: used } }); // nothing to rename
-    if (used > 0) throw new HttpError(409, `This category is used by ${productsWord(used)} and cannot be renamed`);
-    if (await Category.exists({ name, _id: { $ne: id } }).collation(NAME_COLLATION)) throw new HttpError(409, DUPLICATE_MESSAGE);
-
     let renamed;
-    try {
-      renamed = await Category.findOneAndUpdate({ _id: id }, { $set: { name } }, { new: true, runValidators: true }).select('name').lean();
-    } catch (err) {
-      if (err && err.code === 11000) throw new HttpError(409, DUPLICATE_MESSAGE);
-      throw err;
-    }
-    if (!renamed) throw new HttpError(404, 'Category not found'); // deleted a moment ago
-    res.json({ category: { _id: renamed._id, name: renamed.name, productCount: 0 } });
+    await runInTransaction(async (session) => {
+      const category = await Category.findById(id).select('name').session(session).lean();
+      if (!category) throw new HttpError(404, 'Category not found');
+      const used = await Product.countDocuments({ category: category.name }).session(session);
+      if (name === category.name) {
+        renamed = { _id: category._id, name: category.name };
+        return;
+      }
+      if (used > 0) throw new HttpError(409, `This category is used by ${productsWord(used)} and cannot be renamed`);
+      if (await Category.exists({ name, _id: { $ne: id } }).collation(NAME_COLLATION).session(session)) throw new HttpError(409, DUPLICATE_MESSAGE);
+
+      try {
+        renamed = await Category.findOneAndUpdate(
+          { _id: id },
+          { $set: { name } },
+          { new: true, runValidators: true, session }
+        ).select('name').lean();
+      } catch (err) {
+        if (err && err.code === 11000) throw new HttpError(409, DUPLICATE_MESSAGE);
+        throw err;
+      }
+      if (!renamed) throw new HttpError(404, 'Category not found');
+    });
+    const used = await Product.countDocuments({ category: renamed.name });
+    res.json({ category: { _id: renamed._id, name: renamed.name, productCount: used } });
   })
 );
 
@@ -435,12 +448,14 @@ router.delete(
   asyncHandler(async (req, res) => {
     const id = req.params.id;
     if (!isValidObjectId(id)) throw new HttpError(404, 'Category not found');
-    const category = await Category.findById(id).select('name').lean();
-    if (!category) throw new HttpError(404, 'Category not found');
-    const used = await Product.countDocuments({ category: category.name });
-    if (used > 0) throw new HttpError(409, `This category is used by ${productsWord(used)} and cannot be deleted`);
-    const removed = await Category.deleteOne({ _id: id });
-    if (removed.deletedCount !== 1) throw new HttpError(404, 'Category not found'); // deleted a moment ago
+    await runInTransaction(async (session) => {
+      const category = await Category.findById(id).select('name').session(session).lean();
+      if (!category) throw new HttpError(404, 'Category not found');
+      const used = await Product.countDocuments({ category: category.name }).session(session);
+      if (used > 0) throw new HttpError(409, `This category is used by ${productsWord(used)} and cannot be deleted`);
+      const removed = await Category.deleteOne({ _id: id }, { session });
+      if (removed.deletedCount !== 1) throw new HttpError(404, 'Category not found');
+    });
     res.json({ message: 'Category deleted' });
   })
 );

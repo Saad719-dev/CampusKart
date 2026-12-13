@@ -18,6 +18,12 @@ const categorySchema = new mongoose.Schema(
       trim: true,
       maxlength: [40, 'Category name must be 40 characters or fewer'],
     },
+    // Internal transaction-revision counter used to serialize category changes against product writes.
+    revision: {
+      type: Number,
+      select: false,
+      default: 0,
+    },
   },
   { timestamps: true } // createdAt, updatedAt
 );

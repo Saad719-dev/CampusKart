@@ -1556,6 +1556,10 @@ input[type='file']::file-selector-button {
   --bs-table-border-color: #eeeaf9;
   margin-bottom: 0;
 }
+.table > thead,
+.table > thead > tr > th {
+  vertical-align: middle;
+}
 .table > thead > tr > th {
   background-color: #f4f1ff;
   color: #4a31bd;
@@ -1563,11 +1567,31 @@ input[type='file']::file-selector-button {
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  text-align: left;
   white-space: nowrap;
   border-bottom-color: #e4e0f5;
 }
 .table > :not(caption) > * > * {
   padding: 0.8rem 1rem;
+  vertical-align: middle;
+}
+.table > tbody > tr > td {
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.table > tbody > tr > td.text-nowrap {
+  overflow-wrap: normal;
+}
+/* Compact single-value / single-badge columns: center both header and cell together */
+#categories-results th:nth-child(2),
+#categories-results td:nth-child(2),
+#users-results th:nth-child(4),
+#users-results td:nth-child(4),
+#users-results th:nth-child(5),
+#users-results td:nth-child(5),
+#products-results th:nth-child(6),
+#products-results td:nth-child(6) {
+  text-align: center;
 }
 .table > tbody > tr:last-child > * {
   border-bottom-width: 0;
@@ -1679,15 +1703,6 @@ dl.row dd {
 dl.row > * {
   padding-top: 0.55rem;
   padding-bottom: 0.55rem;
-}
-@media (min-width: 576px) {
-  dl.row > * {
-    border-bottom: 1px solid #f0edfa;
-  }
-  dl.row > dd:last-child,
-  dl.row > dt:nth-last-child(2) {
-    border-bottom: 0;
-  }
 }
 /* Add-product image preview */
 #image-preview {

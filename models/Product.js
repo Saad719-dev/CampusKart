@@ -78,6 +78,14 @@ const productSchema = new mongoose.Schema(
       enum: { values: STATUSES, message: 'Status must be available or sold' },
       default: 'available',
     },
+
+    // Internal transaction-revision counter. Listing and order transactions increment this field
+    // so concurrent changes to availability serialize on the Product document.
+    listingRevision: {
+      type: Number,
+      select: false,
+      default: 0,
+    },
   },
   { timestamps: true } // createdAt, updatedAt
 );

@@ -17,7 +17,7 @@
           <form id="signup-form" novalidate>
             <div class="mb-3">
               <label for="name" class="form-label">Name</label>
-              <input type="text" class="form-control" id="name" name="name" autocomplete="name">
+              <input type="text" class="form-control" id="name" name="name" maxlength="60" autocomplete="name">
               <div class="invalid-feedback" id="name-error"></div>
             </div>
             <div class="mb-3">
@@ -33,13 +33,13 @@
             </div>
             <div class="mb-3">
               <label for="phone" class="form-label">Phone</label>
-              <input type="text" class="form-control" id="phone" name="phone" inputmode="numeric" autocomplete="tel">
+              <input type="text" class="form-control" id="phone" name="phone" minlength="7" maxlength="15" inputmode="numeric" autocomplete="tel">
               <div class="form-text">Digits only, 7 to 15 digits.</div>
               <div class="invalid-feedback" id="phone-error"></div>
             </div>
             <div class="mb-3">
               <label for="department" class="form-label">Department</label>
-              <input type="text" class="form-control" id="department" name="department" autocomplete="off">
+              <input type="text" class="form-control" id="department" name="department" maxlength="60" autocomplete="off">
               <div class="invalid-feedback" id="department-error"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100" id="submit-button">Sign up</button>

@@ -167,11 +167,17 @@ router.post(
     let saved = false;
     try {
       const values = await validateNewProduct(req.body);
-      // The seller is always the logged-in user. status is not passed, so the default "available"
-      // applies; image is only set when a file was uploaded, otherwise the placeholder default applies.
-      const data = { ...values, seller: req.user._id };
-      if (newImagePath) data.image = newImagePath;
-      const product = await Product.create(data);
+      let product;
+      await runInTransaction(async (session) => {
+        // Re-check category inside the same transaction used to create the product. Category delete/rename
+        // transactions also touch Category and Product, so a concurrent category change is detected.
+        const category = await Category.findOne({ name: values.category }).session(session).lean();
+        if (!category) throw new HttpError(400, 'Validation failed', undefined, { category: 'Category does not exist' });
+        await Category.updateOne({ _id: category._id }, { $inc: { revision: 1 } }, { session });
+        const data = { ...values, seller: req.user._id };
+        if (newImagePath) data.image = newImagePath;
+        [product] = await Product.create([data], { session });
+      });
       saved = true;
       res.status(201).json({ product: toProduct(product, req.user) });
     } catch (err) {
@@ -435,10 +441,22 @@ router.put(
       if (Object.keys(set).length > 0) update.$set = set;
       if (clearDescription) update.$unset = { description: 1 };
 
-      // The filter repeats the owner and "available" checks, so a product that was sold or deleted a
-      // moment ago cannot be edited. Without { new: true } this returns the product as it was BEFORE
-      // the edit, which is where the old image path comes from.
-      const before = await Product.findOneAndUpdate({ _id: req.params.id, seller: req.user._id, status: 'available' }, update, { runValidators: true }).lean();
+      let before;
+      await runInTransaction(async (session) => {
+        if (set.category !== undefined) {
+          const category = await Category.findOne({ name: set.category }).session(session).lean();
+          if (!category) throw new HttpError(400, 'Validation failed', undefined, { category: 'Category does not exist' });
+          await Category.updateOne({ _id: category._id }, { $inc: { revision: 1 } }, { session });
+        }
+        // The filter repeats the owner and "available" checks, so a product that was sold or deleted a
+        // moment ago cannot be edited. Without { new: true } this returns the product as it was BEFORE
+        // the edit, which is where the old image path comes from.
+        before = await Product.findOneAndUpdate(
+          { _id: req.params.id, seller: req.user._id, status: 'available' },
+          update,
+          { runValidators: true, session }
+        ).lean();
+      });
       if (!before) {
         const now = await Product.findById(req.params.id).select('seller status').lean();
         if (!now) throw new HttpError(404, 'Product not found');
@@ -523,7 +541,7 @@ router.put(
       // The claim only matches while the product is still the caller's and still available.
       const claimed = await Product.findOneAndUpdate(
         { _id: id, seller: req.user._id, status: 'available' },
-        { $set: { status: 'sold' } },
+        { $set: { status: 'sold' }, $inc: { listingRevision: 1 } },
         { new: true, session }
       ).lean();
       if (!claimed) {
