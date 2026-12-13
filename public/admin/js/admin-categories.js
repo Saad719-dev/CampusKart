@@ -283,6 +283,7 @@
     try {
       await window.api('/admin/categories', { method: 'POST', body: { name: name } });
       addInput.value = '';
+      updateAddPreview();
       window.toast('Category added', 'success');
       adding = false;
       addButton.disabled = false;
